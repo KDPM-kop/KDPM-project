@@ -231,6 +231,31 @@ router.post('/', async (req, res) => {
       notes,
     } = req.body;
 
+    if (!fullName || !email || !phone) {
+      return res.status(400).json({
+        success: false,
+        message: 'Name, email and phone are required.',
+      });
+    }
+
+    // Optional profile fields from the Add Member form
+    const extra = {};
+    for (const field of [
+      'designation',
+      'primaryAssociation',
+      'mmcNumber',
+      'labAttachments',
+      'hobbies',
+      'specialInterests',
+      'dob',
+      'gender',
+    ]) {
+      if (typeof req.body[field] === 'string') extra[field] = req.body[field].trim();
+    }
+    if (/^https?:\/\//i.test(req.body.paymentScreenshot || '')) {
+      extra.paymentScreenshot = req.body.paymentScreenshot.trim();
+    }
+
     // Check for duplicate email or phone
     const existing = await Member.findOne({
       $or: [{ email: email.toLowerCase() }, { phone }],
@@ -254,6 +279,7 @@ router.post('/', async (req, res) => {
       membershipStartDate: membershipStartDate || new Date(),
       membershipEndDate,
       notes,
+      ...extra,
       source: 'manual',
     });
 
@@ -303,7 +329,15 @@ router.put('/:id', async (req, res) => {
       'membershipEndDate',
       'membershipStatus',
       'notes',
-      'profilePhoto',
+      'designation',
+      'primaryAssociation',
+      'mmcNumber',
+      'labAttachments',
+      'hobbies',
+      'specialInterests',
+      'dob',
+      'gender',
+      'paymentScreenshot',
       'rank',
       'role',
       'customRole',
@@ -319,6 +353,17 @@ router.put('/:id', async (req, res) => {
         success: false,
         message: 'Unknown role. Roles are set in server/config/roles.js.',
       });
+    }
+
+    // Payment screenshot: the form can only set a link (which replaces the
+    // current screenshot); anything that isn't an http(s) link is ignored
+    if (req.body.paymentScreenshot !== undefined) {
+      const link = String(req.body.paymentScreenshot).trim();
+      if (!/^https?:\/\//i.test(link) || link.length > 2000) {
+        delete req.body.paymentScreenshot;
+      } else {
+        req.body.paymentScreenshot = link;
+      }
     }
 
     if (req.body.customRole !== undefined && String(req.body.customRole).length > 100) {

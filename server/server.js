@@ -55,6 +55,12 @@ app.get('*', (req, res) => {
 
 // Error handling middleware
 app.use((err, req, res, next) => {
+  if (err.type === 'entity.too.large') {
+    return res.status(413).json({
+      success: false,
+      message: 'The request is too large. Use a smaller image.',
+    });
+  }
   console.error('Unhandled error:', err);
   res.status(500).json({
     success: false,

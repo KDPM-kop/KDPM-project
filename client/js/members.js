@@ -234,7 +234,12 @@
       document.getElementById('mSpecialInterests').value = m.specialInterests || '';
       document.getElementById('mDob').value = m.dob || '';
       document.getElementById('mGender').value = m.gender || '';
-      document.getElementById('mPaymentScreenshot').value = m.paymentScreenshot || '';
+      // Uploaded screenshots are stored as images, far too large for a text
+      // box (and for the save request); only real links are editable here
+      const payment = document.getElementById('mPaymentScreenshot');
+      const isUploadedImage = /^data:image\//.test(m.paymentScreenshot || '');
+      payment.value = isUploadedImage ? '' : m.paymentScreenshot || '';
+      payment.placeholder = isUploadedImage ? 'Uploaded image (see member page)' : '';
       document.getElementById('mStartDate').value = formatDateInput(m.membershipStartDate);
       document.getElementById('mEndDate').value = formatDateInput(m.membershipEndDate);
       document.getElementById('mStatus').value = m.membershipStatus || 'active';
