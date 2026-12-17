@@ -164,6 +164,21 @@
                   <input type="text" class="form-control" id="ePaymentScreenshot" name="paymentScreenshot">
                 </div>
                 <div class="form-group">
+                  <label class="form-label" for="eMembershipNumber">Membership No</label>
+                  <input type="number" class="form-control" id="eMembershipNumber" name="membershipNumber" min="1" step="1">
+                  <small class="form-hint">Given automatically on approval. Change only to correct it.</small>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="eRole">Role</label>
+                  <select class="form-control" id="eRole" name="role">
+                    <option value="Member">Member</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="eCustomRole">Custom Role</label>
+                  <input type="text" class="form-control" id="eCustomRole" name="customRole" maxlength="100" placeholder="e.g. CME Coordinator 2026">
+                </div>
+                <div class="form-group">
                   <label class="form-label" for="eRank">Rank</label>
                   <select class="form-control" id="eRank" name="rank">
                     <option value="">No rank</option>

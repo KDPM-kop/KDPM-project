@@ -7,6 +7,7 @@ const {
   renameGoogleDriveFile,
 } = require('../config/googleSheets');
 const { formatDoctorName } = require('../utils/formatName');
+const { assignMissingMembershipNumbers } = require('../services/membershipNumbers');
 const router = express.Router();
 
 router.use(authMiddleware);
@@ -274,6 +275,10 @@ router.post('/sync', async (req, res) => {
         });
       }
     }
+
+    // Rows that approved an existing pending application were saved with
+    // updateOne (no save hook), so number them here
+    await assignMissingMembershipNumbers();
 
     // --- DELETION LOGIC ---
     // Remove google_sheet members whose email AND phone no longer appear in any

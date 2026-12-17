@@ -16,7 +16,7 @@ router.get('/members', async (req, res) => {
       membershipStatus: 'active',
       approvalStatus: { $ne: 'pending' },
     })
-      .select('fullName rank qualification specialization address membershipType notes profilePhoto profilePicLink designation primaryAssociation mmcNumber labAttachments hobbies specialInterests gender')
+      .select('fullName membershipNumber role customRole rank qualification specialization address membershipType notes profilePhoto profilePicLink designation primaryAssociation mmcNumber labAttachments hobbies specialInterests gender')
       .sort({ fullName: 1 });
 
     res.json({

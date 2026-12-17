@@ -729,6 +729,32 @@
   transition: filter 0.35s;
 }
 
+.member-no-chip {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 3;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  backdrop-filter: blur(4px);
+}
+
+.member-title-line {
+  margin: -0.15rem 0 0;
+  color: var(--brand-magenta);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
 .member-card-content {
   position: relative;
   z-index: 2;
@@ -1109,8 +1135,37 @@
   color: var(--brand-navy);
 }
 
-.showcase-rank:empty {
+.showcase-role-tag {
+  display: inline-block;
+  padding: 0.35rem 1rem;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transform: skewX(-12deg);
+  background: var(--brand-navy);
+  color: #fff;
+}
+
+.showcase-rank:empty,
+.showcase-role-tag:empty,
+.showcase-custom-role:empty {
   display: none;
+}
+
+.showcase-custom-role {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: -0.25rem 0 0.9rem;
+  color: var(--brand-magenta);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.showcase-custom-role::before {
+  content: '★';
+  font-size: 0.9rem;
 }
 
 .showcase-name {

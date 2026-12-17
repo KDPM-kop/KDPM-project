@@ -206,7 +206,9 @@ const sendApprovalEmail = async (member) => {
         <h2 style="color: #281e5d; margin-top: 0;">Welcome to APMKD!</h2>
         <p style="color: #333; font-size: 16px;">Dear <strong>${name}</strong>,</p>
         <p style="color: #555; font-size: 15px; line-height: 1.6;">
-          Your membership application has been approved. You are now listed in the
+          Your membership application has been approved${member.membershipNumber
+            ? `. Your membership number is <strong>${member.membershipNumber}</strong>`
+            : ''}. You are now listed in the
           APMKD member directory.
         </p>
         <p style="color: #555; font-size: 15px; line-height: 1.6;">

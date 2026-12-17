@@ -4,7 +4,10 @@
  */
 
 const CSV_HEADERS = [
+  'Membership No',
   'Full Name',
+  'Role',
+  'Custom Role',
   'Email',
   'Phone',
   'Qualification',
@@ -18,7 +21,10 @@ const CSV_HEADERS = [
 ];
 
 const FIELD_MAP = [
+  'membershipNumber',
   'fullName',
+  'role',
+  'customRole',
   'email',
   'phone',
   'qualification',

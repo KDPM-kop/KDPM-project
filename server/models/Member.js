@@ -67,6 +67,26 @@ const memberSchema = new mongoose.Schema(
       type: String,
       default: '',
     },
+    // Sequential number given when the member is approved; never reused.
+    // Pending applicants have none.
+    membershipNumber: {
+      type: Number,
+      default: null,
+      min: 1,
+    },
+    // Role given by the president (see config/roles.js); everyone starts as Member
+    role: {
+      type: String,
+      default: 'Member',
+      trim: true,
+    },
+    // Free-text title, e.g. "CME Coordinator 2026"
+    customRole: {
+      type: String,
+      default: '',
+      trim: true,
+      maxlength: 100,
+    },
     // Position in the association (see config/ranks.js); '' = no rank
     rank: {
       type: String,
@@ -139,6 +159,14 @@ const memberSchema = new mongoose.Schema(
   }
 );
 
+// Approved members get the next membership number automatically
+memberSchema.pre('save', async function () {
+  if (this.approvalStatus === 'pending' || this.membershipNumber != null) return;
+  // required lazily: the service needs this model to exist first
+  const { nextMembershipNumber } = require('../services/membershipNumbers');
+  this.membershipNumber = await nextMembershipNumber();
+});
+
 // Pre-save hook to auto-update membership status
 memberSchema.pre('save', function (next) {
   const now = new Date();
@@ -158,6 +186,12 @@ memberSchema.pre('save', function (next) {
   }
   next();
 });
+
+// Unique when set; pending applicants (null) are not indexed
+memberSchema.index(
+  { membershipNumber: 1 },
+  { unique: true, partialFilterExpression: { membershipNumber: { $type: 'number' } } }
+);
 
 // Index for search
 memberSchema.index({ fullName: 'text', email: 'text', specialization: 'text' });

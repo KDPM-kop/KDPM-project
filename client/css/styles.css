@@ -1654,3 +1654,31 @@ textarea.form-control {
   color: var(--text-muted);
   font-size: 12px;
 }
+
+/* ---- Membership number & role ---- */
+.member-no {
+  font-weight: 700;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.member-info-cell .member-role-line {
+  display: block;
+  margin-top: 2px;
+  color: var(--primary-500);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.member-no-badge {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  background: var(--gray-100);
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 700;
+  vertical-align: middle;
+}

@@ -130,12 +130,14 @@ function createMemberCard(member) {
     <div class="member-card" data-id="${escapeHTML(member._id)}" tabindex="0" role="button" aria-label="View profile of ${escapeHTML(displayName)}">
       <span class="card-glare" aria-hidden="true"></span>
       <div class="member-card-bg"></div>
+      ${member.membershipNumber ? `<span class="member-no-chip">No. ${escapeHTML(member.membershipNumber)}</span>` : ''}
       <div class="member-card-content">
         <div class="member-avatar-wrapper">
           <div class="member-avatar">${avatarContent(member, initials)}</div>
         </div>
         <div class="member-text-group">
           <h3 class="member-name">${escapeHTML(displayName)}</h3>
+          ${titleLine(member) ? `<p class="member-title-line">${escapeHTML(titleLine(member))}</p>` : ''}
           <p class="member-role">${escapeHTML(subtitle)}</p>
           ${qualification ? `<p class="member-qualification">${escapeHTML(qualification)}</p>` : '<p class="member-qualification is-empty">&nbsp;</p>'}
         </div>
@@ -146,6 +148,13 @@ function createMemberCard(member) {
       </div>
     </div>
   `;
+}
+
+// Custom role, else the role when it's more than plain "Member"
+function titleLine(member) {
+  if (member.customRole) return member.customRole;
+  if (member.role && member.role !== 'Member') return member.role;
+  return '';
 }
 
 // Uploaded profile photo (data URL) if present, otherwise initials
@@ -318,6 +327,9 @@ function fillShowcase(m) {
 
   const rank = document.getElementById('showcaseRank');
   rank.textContent = m.rank || '';
+  const role = document.getElementById('showcaseRoleTag');
+  role.textContent = m.role && m.role !== 'Member' && m.role !== m.rank ? m.role : '';
+  document.getElementById('showcaseCustomRole').textContent = m.customRole || '';
   document.getElementById('showcaseType').textContent =
     (m.membershipType || '').toLowerCase().includes('life') ? 'Lifetime Member' : 'Member';
 
@@ -325,6 +337,7 @@ function fillShowcase(m) {
   document.getElementById('showcaseRole').textContent = roleLine(m);
 
   const facts = [
+    ['Membership No', m.membershipNumber],
     ['Qualification', m.qualification],
     ['Specialization', m.specialization],
     ['MMC No', m.mmcNumber],

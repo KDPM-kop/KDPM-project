@@ -15,10 +15,33 @@
 
   let memberData = null;
   let ranks = [];
+  let roles = ['Member'];
 
-  // Load member (and the rank list for the edit form)
+  // Load member (and the rank and role lists for the edit form)
   loadMember();
   loadRanks();
+  loadRoles();
+
+  async function loadRoles() {
+    try {
+      const data = await AuthService.apiRequest('/members/roles');
+      if (data.data && data.data.length) roles = data.data;
+    } catch (error) {
+      roles = ['Member'];
+    }
+    if (memberData) fillRoleOptions(memberData.role);
+  }
+
+  function fillRoleOptions(current) {
+    const select = document.getElementById('eRole');
+    const options = [...roles];
+    // keep a role that was removed from the list so saving doesn't change it
+    if (current && !options.includes(current)) options.push(current);
+    select.innerHTML = options
+      .map((r) => `<option value="${escapeHTML(r)}">${escapeHTML(r)}</option>`)
+      .join('');
+    select.value = current || 'Member';
+  }
 
   async function loadRanks() {
     try {
@@ -125,7 +148,7 @@
       <div class="detail-avatar${isImageData(m.profilePhoto) ? ' has-photo' : ''}"
         ${isImageData(m.profilePhoto) ? `style="background-image: url('${m.profilePhoto}')"` : ''}>${escapeHTML(initials)}</div>
       <div class="detail-info">
-        <h2>${escapeHTML(displayName)}</h2>
+        <h2>${escapeHTML(displayName)}${m.membershipNumber ? ` <span class="member-no-badge">No. ${m.membershipNumber}</span>` : ''}</h2>
         <p>${escapeHTML(buildDesignationLine(m))} • ${escapeHTML(m.qualification || '')}</p>
         <div style="margin-top: 6px;">${badge}</div>
       </div>
@@ -234,6 +257,18 @@
         <div class="info-value">${escapeHTML(m.rank || '—')}</div>
       </div>
       <div class="info-item">
+        <div class="info-label">Membership No</div>
+        <div class="info-value">${m.membershipNumber ? m.membershipNumber : (isPending ? 'Given on approval' : '—')}</div>
+      </div>
+      <div class="info-item">
+        <div class="info-label">Role</div>
+        <div class="info-value">${escapeHTML(m.role || 'Member')}</div>
+      </div>
+      <div class="info-item">
+        <div class="info-label">Custom Role</div>
+        <div class="info-value">${escapeHTML(m.customRole || '—')}</div>
+      </div>
+      <div class="info-item">
         <div class="info-label">Membership Type</div>
         <div class="info-value">${escapeHTML(m.membershipType || '—')}</div>
       </div>
@@ -294,6 +329,9 @@
     document.getElementById('eAddress').value = m.address || '';
     document.getElementById('eNotes').value = m.notes || '';
     fillRankOptions(m.rank);
+    fillRoleOptions(m.role);
+    document.getElementById('eMembershipNumber').value = m.membershipNumber || '';
+    document.getElementById('eCustomRole').value = m.customRole || '';
   }
 
   function toggleEdit() {

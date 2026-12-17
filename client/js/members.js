@@ -86,7 +86,7 @@
 
   async function loadMembers() {
     const tbody = document.getElementById('membersTableBody');
-    tbody.innerHTML = '<tr><td colspan="7"><div class="spinner"></div></td></tr>';
+    tbody.innerHTML = '<tr><td colspan="8"><div class="spinner"></div></td></tr>';
 
     try {
       const params = new URLSearchParams({
@@ -104,7 +104,7 @@
       renderPagination(data.data.pagination);
     } catch (error) {
       tbody.innerHTML = `
-        <tr><td colspan="7">
+        <tr><td colspan="8">
           <div class="empty-state">
             <div class="empty-icon">❌</div>
             <h3>Failed to load members</h3>
@@ -120,7 +120,7 @@
 
     if (!members || members.length === 0) {
       tbody.innerHTML = `
-        <tr><td colspan="7">
+        <tr><td colspan="8">
           <div class="empty-state">
             <div class="empty-icon">👥</div>
             <h3>No members found</h3>
@@ -135,9 +135,13 @@
       .map(
         (m) => `
       <tr>
+        <td class="member-no">${m.membershipNumber ? `#${m.membershipNumber}` : '—'}</td>
         <td>
           <div class="member-info-cell">
             <span class="member-name">${escapeHTML(m.fullName)}</span>
+            ${m.customRole || (m.role && m.role !== 'Member')
+              ? `<span class="member-role-line">${escapeHTML(m.customRole || m.role)}</span>`
+              : ''}
           </div>
         </td>
         <td style="font-size: 13px; color: var(--text-secondary);">${escapeHTML(m.email)}</td>

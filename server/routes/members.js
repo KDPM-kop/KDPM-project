@@ -3,6 +3,7 @@ const Member = require('../models/Member');
 const authMiddleware = require('../middleware/auth');
 const { exportToCSV } = require('../utils/csvExport');
 const { RANKS } = require('../config/ranks');
+const { ROLES } = require('../config/roles');
 const {
   sendManualReminder,
   sendApprovalEmail,
@@ -81,12 +82,22 @@ router.get('/ranks', (req, res) => {
 });
 
 /**
+ * GET /api/members/roles
+ * Configured roles (for the admin role picker)
+ */
+router.get('/roles', (req, res) => {
+  res.json({ success: true, data: ROLES });
+});
+
+/**
  * GET /api/members/export/csv
  * Export all members to CSV
  */
 router.get('/export/csv', async (req, res) => {
   try {
-    const members = await Member.find(NOT_PENDING).lean();
+    const members = await Member.find(NOT_PENDING)
+      .sort({ membershipNumber: 1, createdAt: 1 })
+      .lean();
     const csv = exportToCSV(members);
 
     res.setHeader('Content-Type', 'text/csv');
@@ -294,7 +305,52 @@ router.put('/:id', async (req, res) => {
       'notes',
       'profilePhoto',
       'rank',
+      'role',
+      'customRole',
+      'membershipNumber',
     ];
+
+    if (
+      req.body.role !== undefined &&
+      req.body.role !== member.role && // keep a role that was later removed from the list
+      !ROLES.includes(req.body.role)
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: 'Unknown role. Roles are set in server/config/roles.js.',
+      });
+    }
+
+    if (req.body.customRole !== undefined && String(req.body.customRole).length > 100) {
+      return res.status(400).json({
+        success: false,
+        message: 'Custom role is too long (max 100 characters).',
+      });
+    }
+
+    // Membership number: blank keeps the current one; otherwise a positive
+    // whole number that no other member has
+    if (req.body.membershipNumber === '' || req.body.membershipNumber === null) {
+      delete req.body.membershipNumber;
+    } else if (req.body.membershipNumber !== undefined) {
+      const n = Number(req.body.membershipNumber);
+      if (!Number.isInteger(n) || n < 1) {
+        return res.status(400).json({
+          success: false,
+          message: 'Membership number must be a whole number of 1 or more.',
+        });
+      }
+      if (n !== member.membershipNumber) {
+        const holder = await Member.findOne({ membershipNumber: n }).select('fullName').lean();
+        if (holder) {
+          return res.status(409).json({
+            success: false,
+            message: `Membership number ${n} already belongs to ${holder.fullName}.`,
+          });
+        }
+      }
+      req.body.membershipNumber = n;
+    }
 
     if (
       req.body.rank !== undefined &&

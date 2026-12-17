@@ -4,6 +4,7 @@ const cors = require('cors');
 const path = require('path');
 const connectDB = require('./config/db');
 const { initCronJobs } = require('./services/cronService');
+const { assignMissingMembershipNumbers } = require('./services/membershipNumbers');
 
 // Import routes
 const authRoutes = require('./routes/auth');
@@ -66,6 +67,15 @@ const startServer = async () => {
   try {
     // Connect to MongoDB
     await connectDB();
+
+    // Number any approved members that don't have a membership number yet
+    // (on first run this numbers all existing members, oldest first)
+    try {
+      const numbered = await assignMissingMembershipNumbers();
+      if (numbered) console.log(`🔢 Assigned membership numbers to ${numbered} member(s).`);
+    } catch (err) {
+      console.error('❌ Membership numbering failed:', err.message);
+    }
 
     // Initialize cron jobs
     initCronJobs();
