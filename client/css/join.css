@@ -1,0 +1,341 @@
+/* Floating "Join" button + sign-up panel (bottom-right) */
+
+.join-fab {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 900;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 22px;
+  border: none;
+  border-radius: 999px;
+  background: #d11275;
+  color: #fff;
+  font: 600 15px/1 'Inter', sans-serif;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(209, 18, 117, 0.35);
+  transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+}
+
+.join-fab:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(209, 18, 117, 0.45);
+}
+
+.join-fab:focus-visible {
+  outline: 3px solid #281e5d;
+  outline-offset: 3px;
+}
+
+.join-fab .fab-icon {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.join-fab[aria-expanded='true'] {
+  background: #281e5d;
+  box-shadow: 0 8px 24px rgba(40, 30, 93, 0.35);
+}
+
+.join-panel {
+  position: fixed;
+  right: 24px;
+  bottom: 92px;
+  z-index: 901;
+  width: 440px;
+  max-height: calc(100vh - 120px);
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+  overflow: hidden;
+  overflow: clip; /* only the body scrolls; the panel itself must never scroll */
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(16px) scale(0.98);
+  transform-origin: bottom right;
+  transition: opacity 0.2s, transform 0.2s, visibility 0.2s;
+}
+
+.join-panel.open {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+
+.join-panel-header {
+  flex-shrink: 0;
+  padding: 18px 20px;
+  background: linear-gradient(135deg, #281e5d 0%, #4a2a7a 60%, #d11275 140%);
+  color: #fff;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.join-panel-header h2 {
+  margin: 0 0 4px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.join-panel-header p {
+  margin: 0;
+  font-size: 13px;
+  opacity: 0.85;
+  line-height: 1.4;
+}
+
+.join-close {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.join-close:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.join-panel-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 18px 20px 20px;
+}
+
+.join-section-title {
+  margin: 18px 0 10px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: #d11275;
+}
+
+.join-section-title:first-child {
+  margin-top: 0;
+}
+
+.join-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.join-field {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 10px;
+}
+
+.join-field label {
+  margin-bottom: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.join-field label .req {
+  color: #d11275;
+}
+
+.join-field input,
+.join-field select,
+.join-field textarea {
+  width: 100%;
+  padding: 9px 11px;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 9px;
+  background: #f8fafc;
+  font: 14px 'Inter', sans-serif;
+  color: #0f172a;
+  box-sizing: border-box;
+  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+}
+
+.join-field textarea {
+  min-height: 64px;
+  resize: vertical;
+}
+
+.join-field input:focus,
+.join-field select:focus,
+.join-field textarea:focus {
+  outline: none;
+  border-color: #281e5d;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(40, 30, 93, 0.1);
+}
+
+.join-hint {
+  margin-top: 4px;
+  font-size: 12px;
+  color: #64748b;
+}
+
+/* File upload */
+.join-upload {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border: 1.5px dashed #cbd5e1;
+  border-radius: 9px;
+  background: #f8fafc;
+  cursor: pointer;
+}
+
+.join-upload:hover {
+  border-color: #281e5d;
+}
+
+.join-upload input[type='file'] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.join-upload:focus-within {
+  border-color: #281e5d;
+  box-shadow: 0 0 0 3px rgba(40, 30, 93, 0.1);
+}
+
+.join-upload-thumb {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  background: #e2e8f0 center / cover no-repeat;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+}
+
+.join-upload-text {
+  font-size: 13px;
+  color: #475569;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Honeypot — hidden from people, visible to naive bots */
+.join-hp {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.join-error {
+  display: none;
+  margin: 4px 0 12px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 13px;
+}
+
+.join-error.show {
+  display: block;
+}
+
+.join-submit {
+  width: 100%;
+  margin-top: 6px;
+  padding: 12px;
+  border: none;
+  border-radius: 10px;
+  background: #d11275;
+  color: #fff;
+  font: 600 15px 'Inter', sans-serif;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.join-submit:hover {
+  background: #b20f63;
+}
+
+.join-submit:disabled {
+  background: #94a3b8;
+  cursor: wait;
+}
+
+.join-footnote {
+  margin: 10px 0 0;
+  font-size: 12px;
+  color: #64748b;
+  text-align: center;
+}
+
+/* Success state */
+.join-success {
+  display: none;
+  padding: 36px 24px;
+  text-align: center;
+}
+
+.join-success.show {
+  display: block;
+}
+
+.join-success-icon {
+  width: 60px;
+  height: 60px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  background: #ecfdf5;
+  color: #059669;
+  font-size: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.join-success h3 {
+  margin: 0 0 8px;
+  color: #281e5d;
+}
+
+.join-success p {
+  margin: 0 0 18px;
+  color: #475569;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+@media (max-width: 560px) {
+  .join-fab {
+    right: 16px;
+    bottom: 16px;
+  }
+
+  .join-panel {
+    inset: 0;
+    width: auto;
+    max-height: none;
+    border-radius: 0;
+  }
+
+  .join-row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}

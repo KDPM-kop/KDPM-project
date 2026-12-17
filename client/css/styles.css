@@ -962,6 +962,43 @@ input, select, textarea {
 .badge.expired .badge-dot { background: var(--danger-500); }
 .badge.pending_renewal .badge-dot { background: var(--warning-500); }
 
+.badge.pending_approval {
+  background: var(--info-50);
+  color: var(--info-500);
+}
+.badge.pending_approval .badge-dot { background: var(--info-500); }
+
+/* ---- Pending applications banner (dashboard) ---- */
+.approval-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+  padding: 16px 20px;
+  border-radius: var(--radius-lg);
+  background: var(--info-50);
+  border: 1px solid rgba(52, 152, 219, 0.3);
+  color: var(--gray-800);
+  font-weight: 500;
+}
+
+/* ---- Uploaded images on member detail ---- */
+.uploaded-image {
+  display: block;
+  max-width: 100%;
+  max-height: 420px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--gray-200);
+}
+
+.detail-avatar.has-photo {
+  background-size: cover;
+  background-position: center;
+  color: transparent;
+}
+
 /* ---- Table Actions ---- */
 .table-actions {
   display: flex;

@@ -220,6 +220,7 @@ function statusBadge(status) {
     active: 'Active',
     expired: 'Expired',
     pending_renewal: 'Pending',
+    pending_approval: 'Awaiting Approval',
   };
   return `<span class="badge ${status}"><span class="badge-dot"></span>${labels[status] || status}</span>`;
 }

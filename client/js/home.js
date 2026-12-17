@@ -7,6 +7,8 @@ document.addEventListener('DOMContentLoaded', () => {
   fetchMembers();
   setupModal();
   checkAdminLogin();
+  const year = document.getElementById('footerYear');
+  if (year) year.textContent = new Date().getFullYear();
 });
 
 function checkAdminLogin() {
@@ -44,6 +46,11 @@ function renderMembers(members) {
   const lifetimeMembers = members.filter(m => m.membershipType && m.membershipType.toLowerCase().includes('life'));
   const temporaryMembers = members.filter(m => !m.membershipType || !m.membershipType.toLowerCase().includes('life'));
 
+  document.getElementById('lifetimeCount').textContent = lifetimeMembers.length || '';
+  document.getElementById('temporaryCount').textContent = temporaryMembers.length || '';
+  lifetimeGrid.removeAttribute('aria-busy');
+  temporaryGrid.removeAttribute('aria-busy');
+
   lifetimeGrid.innerHTML = lifetimeMembers.length 
     ? lifetimeMembers.map(m => createMemberCard(m)).join('')
     : '<p class="empty-state">No lifetime members found.</p>';
@@ -54,10 +61,16 @@ function renderMembers(members) {
 
   // Add click listeners to cards
   document.querySelectorAll('.member-card').forEach(card => {
-    card.addEventListener('click', () => {
-      const id = card.dataset.id;
-      const member = allMembers.find(m => m._id === id);
+    const open = () => {
+      const member = allMembers.find(m => m._id === card.dataset.id);
       if (member) openModal(member);
+    };
+    card.addEventListener('click', open);
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        open();
+      }
     });
   });
 }
@@ -99,16 +112,16 @@ function createMemberCard(member) {
   }
 
   return `
-    <div class="member-card" data-id="${member._id}">
+    <div class="member-card" data-id="${escapeHTML(member._id)}" tabindex="0" role="button" aria-label="View profile of ${escapeHTML(displayName)}">
       <div class="member-card-bg"></div>
       <div class="member-card-content">
         <div class="member-avatar-wrapper">
-          <div class="member-avatar">${initials}</div>
+          <div class="member-avatar">${avatarContent(member, initials)}</div>
         </div>
         <div class="member-text-group">
-          <h3 class="member-name">${displayName}</h3>
-          <p class="member-role">${subtitle}</p>
-          ${qualification ? `<p class="member-qualification">${qualification}</p>` : '<p class="member-qualification">&nbsp;</p>'}
+          <h3 class="member-name">${escapeHTML(displayName)}</h3>
+          <p class="member-role">${escapeHTML(subtitle)}</p>
+          ${qualification ? `<p class="member-qualification">${escapeHTML(qualification)}</p>` : '<p class="member-qualification is-empty">&nbsp;</p>'}
         </div>
       </div>
       <div class="member-card-overlay">
@@ -119,12 +132,32 @@ function createMemberCard(member) {
   `;
 }
 
+// Uploaded profile photo (data URL) if present, otherwise initials
+function hasPhoto(member) {
+  return /^data:image\/(jpeg|png|webp);base64,/.test(member.profilePhoto || '');
+}
+
+function avatarContent(member, initials) {
+  return hasPhoto(member)
+    ? `<img class="member-photo" src="${member.profilePhoto}" alt="">`
+    : escapeHTML(initials);
+}
+
 function getInitials(name) {
   if (!name) return '?';
   const parts = name.split(' ').filter(p => p.length > 0 && p.toLowerCase() !== 'dr' && p.toLowerCase() !== 'dr.');
   if (parts.length === 0) return name.charAt(0).toUpperCase();
   if (parts.length === 1) return parts[0].charAt(0).toUpperCase();
   return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
+}
+
+function escapeHTML(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
 // Modal Logic
@@ -136,11 +169,14 @@ function setupModal() {
   modal.addEventListener('click', (e) => {
     if (e.target === modal) closeModal();
   });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal.classList.contains('show')) closeModal();
+  });
 }
 
 function openModal(member) {
   const displayName = formatDisplayName(member.fullName);
-  document.getElementById('modalAvatar').textContent = getInitials(member.fullName);
+  document.getElementById('modalAvatar').innerHTML = avatarContent(member, getInitials(member.fullName));
   document.getElementById('modalName').textContent = displayName;
   
   // Build "Designation At Primary Association" for the modal role badge
@@ -215,6 +251,6 @@ function closeModal() {
 }
 
 function showError(msg) {
-  document.getElementById('lifetimeMembersGrid').innerHTML = `<p class="error-msg">${msg}</p>`;
+  document.getElementById('lifetimeMembersGrid').innerHTML = `<p class="error-msg">${escapeHTML(msg)}</p>`;
   document.getElementById('temporaryMembersGrid').innerHTML = '';
 }

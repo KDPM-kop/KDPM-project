@@ -6,6 +6,7 @@ const {
   extractFileIdFromUrl,
   renameGoogleDriveFile,
 } = require('../config/googleSheets');
+const { formatDoctorName } = require('../utils/formatName');
 const router = express.Router();
 
 router.use(authMiddleware);
@@ -58,43 +59,6 @@ function isRowVerified(row) {
     }
   }
   return false;
-}
-
-/**
- * Format name as "Dr. Lastname Firstname"
- * Handles:
- *  - Separate first/last name fields
- *  - Full name crammed into the "First Name" field (common in the form)
- *  - Names that already start with "Dr." or "Dr"
- */
-function formatDoctorName(memberData) {
-  let firstName = (memberData._firstName || '').trim();
-  let lastName = (memberData._lastName || '').trim();
-
-  // If we have BOTH first and last name fields filled in
-  if (firstName && lastName) {
-    // Strip existing Dr. prefix from either
-    firstName = firstName.replace(/^dr\.?\s*/i, '').trim();
-    lastName = lastName.replace(/^dr\.?\s*/i, '').trim();
-    return `Dr. ${lastName} ${firstName}`;
-  }
-
-  // Otherwise, treat whichever name field we have as a full name
-  let nameToProcess = firstName || lastName || memberData.fullName || '';
-  if (!nameToProcess) return '';
-
-  // Strip any existing "Dr." / "Dr " prefix to avoid duplication
-  nameToProcess = nameToProcess.replace(/^dr\.?\s*/i, '').trim();
-
-  const parts = nameToProcess.split(/\s+/).filter(p => p.length > 0);
-
-  if (parts.length === 0) return '';
-  if (parts.length === 1) return `Dr. ${parts[0]}`;
-
-  // Last word → surname, everything else → first/middle names
-  const last = parts[parts.length - 1];
-  const first = parts.slice(0, parts.length - 1).join(' ');
-  return `Dr. ${last} ${first}`;
 }
 
 /**
@@ -215,6 +179,16 @@ router.post('/sync', async (req, res) => {
     const errorDetails = [];
     const processedMemberIds = []; // Track IDs of members present in the sheet
 
+    // Collect every email/phone that appears anywhere in the sheet — verified or
+    // not, valid or not — so a member is only deleted when their row is truly gone.
+    const sheetEmails = new Set();
+    const sheetPhones = new Set();
+    for (const row of sheetData) {
+      const { email, phone } = mapRowToMember(row);
+      if (email) sheetEmails.add(email.toLowerCase());
+      if (phone) sheetPhones.add(phone);
+    }
+
     for (const row of sheetData) {
       try {
         // --- VERIFIED CHECK ---
@@ -257,7 +231,11 @@ router.post('/sync', async (req, res) => {
           }
 
           // Update existing member with latest data and ensure source is google_sheet
-          await Member.updateOne({ _id: existing._id }, { $set: { ...memberData, source: 'google_sheet' } });
+          // A verified sheet row also approves a matching pending website sign-up
+          await Member.updateOne(
+            { _id: existing._id },
+            { $set: { ...memberData, source: 'google_sheet', approvalStatus: 'approved' } }
+          );
           processedMemberIds.push(existing._id);
           skipped++;
           continue;
@@ -298,12 +276,21 @@ router.post('/sync', async (req, res) => {
     }
 
     // --- DELETION LOGIC ---
-    // Remove members who were originally from google_sheet but are no longer present
-    const deleteResult = await Member.deleteMany({
-      source: 'google_sheet',
-      _id: { $nin: processedMemberIds },
-    });
-    const deletedCount = deleteResult.deletedCount;
+    // Remove google_sheet members whose email AND phone no longer appear in any
+    // sheet row. Skipped entirely if no identifiers were read (e.g. renamed
+    // headers), so a broken sheet can't wipe the database.
+    let deletedCount = 0;
+    if (sheetEmails.size > 0 || sheetPhones.size > 0) {
+      const deleteResult = await Member.deleteMany({
+        source: 'google_sheet',
+        _id: { $nin: processedMemberIds },
+        email: { $nin: [...sheetEmails] },
+        phone: { $nin: [...sheetPhones] },
+      });
+      deletedCount = deleteResult.deletedCount;
+    } else {
+      console.warn('⚠️ Sheet sync: no emails or phones found in sheet — skipping deletion.');
+    }
 
     res.json({
       success: true,

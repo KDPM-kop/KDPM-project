@@ -117,8 +117,15 @@ const memberSchema = new mongoose.Schema(
     },
     source: {
       type: String,
-      enum: ['manual', 'google_sheet'],
+      enum: ['manual', 'google_sheet', 'website'],
       default: 'manual',
+    },
+    // Website sign-ups start as 'pending' until an admin approves them.
+    // Pending applicants are hidden from the public directory, stats and emails.
+    approvalStatus: {
+      type: String,
+      enum: ['approved', 'pending'],
+      default: 'approved',
     },
   },
   {

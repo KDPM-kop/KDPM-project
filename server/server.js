@@ -14,8 +14,13 @@ const publicRoutes = require('./routes/public');
 const app = express();
 const PORT = process.env.PORT || 5000;
 
+// Behind Render/Vercel proxies — needed for per-IP rate limiting on sign-ups
+app.set('trust proxy', true);
+
 // Middleware
 app.use(cors());
+// Sign-up form carries resized images, so it gets a larger body limit
+app.use('/api/public/register', express.json({ limit: '4mb' }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 

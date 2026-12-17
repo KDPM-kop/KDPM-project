@@ -185,6 +185,50 @@ const sendRenewalConfirmation = async (member) => {
 };
 
 /**
+ * Send welcome email when a website application is approved
+ */
+const sendApprovalEmail = async (member) => {
+  const endDate = new Date(member.membershipEndDate).toLocaleDateString(
+    'en-IN',
+    { year: 'numeric', month: 'long', day: 'numeric' }
+  );
+  const name = String(member.fullName || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+
+  const html = `
+    <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #f8f9fa; border-radius: 12px; overflow: hidden;">
+      <div style="background: linear-gradient(135deg, #281e5d, #d11275); padding: 30px; text-align: center;">
+        <h1 style="color: white; margin: 0; font-size: 24px;">APMKD</h1>
+      </div>
+      <div style="padding: 30px;">
+        <h2 style="color: #281e5d; margin-top: 0;">Welcome to APMKD!</h2>
+        <p style="color: #333; font-size: 16px;">Dear <strong>${name}</strong>,</p>
+        <p style="color: #555; font-size: 15px; line-height: 1.6;">
+          Your membership application has been approved. You are now listed in the
+          APMKD member directory.
+        </p>
+        <p style="color: #555; font-size: 15px; line-height: 1.6;">
+          ${member.membershipType === 'Lifetime Membership'
+            ? 'Your membership type: <strong>Lifetime Membership</strong>.'
+            : `Your membership is valid until <strong>${endDate}</strong>.`}
+        </p>
+      </div>
+      <div style="background: #281e5d; padding: 20px; text-align: center;">
+        <p style="color: rgba(255,255,255,0.8); margin: 0; font-size: 13px;">Association of Pathologists &amp; Microbiologists Kolhapur District</p>
+      </div>
+    </div>
+  `;
+
+  return sendEmail({
+    to: member.email,
+    subject: 'Membership Approved - APMKD',
+    html,
+  });
+};
+
+/**
  * Send manual reminder
  */
 const sendManualReminder = async (member) => {
@@ -234,4 +278,5 @@ module.exports = {
   sendExpiredNotification,
   sendRenewalConfirmation,
   sendManualReminder,
+  sendApprovalEmail,
 };

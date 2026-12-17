@@ -20,6 +20,14 @@
       animateNumber('statExpired', stats.expired);
       animateNumber('statPending', stats.pendingRenewal);
 
+      // New website applications awaiting approval
+      if (stats.pendingApproval > 0) {
+        const n = stats.pendingApproval;
+        document.getElementById('approvalBannerText').textContent =
+          `🆕 ${n} membership application${n === 1 ? '' : 's'} from the website awaiting approval.`;
+        document.getElementById('approvalBanner').style.display = 'flex';
+      }
+
       // Render recent members
       renderRecentMembers(stats.recentMembers);
     } catch (error) {

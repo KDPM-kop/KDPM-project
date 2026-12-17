@@ -2,8 +2,14 @@ const express = require('express');
 const Member = require('../models/Member');
 const authMiddleware = require('../middleware/auth');
 const { exportToCSV } = require('../utils/csvExport');
-const { sendManualReminder } = require('../services/emailService');
+const {
+  sendManualReminder,
+  sendApprovalEmail,
+} = require('../services/emailService');
 const router = express.Router();
+
+// Approved members only (older records have no approvalStatus, so use $ne)
+const NOT_PENDING = { approvalStatus: { $ne: 'pending' } };
 
 // All routes require auth
 router.use(authMiddleware);
@@ -16,13 +22,14 @@ router.get('/stats', async (req, res) => {
   try {
     const now = new Date();
 
-    const [total, active, expired, pendingRenewal, recentMembers] =
+    const [total, active, expired, pendingRenewal, pendingApproval, recentMembers] =
       await Promise.all([
-        Member.countDocuments(),
-        Member.countDocuments({ membershipStatus: 'active' }),
-        Member.countDocuments({ membershipStatus: 'expired' }),
-        Member.countDocuments({ membershipStatus: 'pending_renewal' }),
-        Member.find()
+        Member.countDocuments(NOT_PENDING),
+        Member.countDocuments({ ...NOT_PENDING, membershipStatus: 'active' }),
+        Member.countDocuments({ ...NOT_PENDING, membershipStatus: 'expired' }),
+        Member.countDocuments({ ...NOT_PENDING, membershipStatus: 'pending_renewal' }),
+        Member.countDocuments({ approvalStatus: 'pending' }),
+        Member.find(NOT_PENDING)
           .sort({ createdAt: -1 })
           .limit(5)
           .select('fullName email specialization membershipStatus createdAt'),
@@ -33,7 +40,7 @@ router.get('/stats', async (req, res) => {
     sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
 
     const monthlyData = await Member.aggregate([
-      { $match: { createdAt: { $gte: sixMonthsAgo } } },
+      { $match: { ...NOT_PENDING, createdAt: { $gte: sixMonthsAgo } } },
       {
         $group: {
           _id: {
@@ -53,6 +60,7 @@ router.get('/stats', async (req, res) => {
         active,
         expired,
         pendingRenewal,
+        pendingApproval,
         recentMembers,
         monthlyData,
       },
@@ -69,7 +77,7 @@ router.get('/stats', async (req, res) => {
  */
 router.get('/export/csv', async (req, res) => {
   try {
-    const members = await Member.find().lean();
+    const members = await Member.find(NOT_PENDING).lean();
     const csv = exportToCSV(members);
 
     res.setHeader('Content-Type', 'text/csv');
@@ -115,9 +123,15 @@ router.get('/', async (req, res) => {
       ];
     }
 
-    // Filter by status
-    if (status && status !== 'all') {
-      query.membershipStatus = status;
+    // Filter by status. 'pending_approval' lists website applications awaiting
+    // review; every other view shows approved members only.
+    if (status === 'pending_approval') {
+      query.approvalStatus = 'pending';
+    } else {
+      Object.assign(query, NOT_PENDING);
+      if (status && status !== 'all') {
+        query.membershipStatus = status;
+      }
     }
 
     // Filter by specialization
@@ -133,6 +147,7 @@ router.get('/', async (req, res) => {
         .sort(sortObj)
         .skip(skip)
         .limit(parseInt(limit))
+        .select('-paymentScreenshot -profilePhoto') // large images, not needed in the list
         .lean(),
       Member.countDocuments(query),
     ]);
@@ -317,6 +332,57 @@ router.delete('/:id', async (req, res) => {
     res
       .status(500)
       .json({ success: false, message: 'Failed to delete member.' });
+  }
+});
+
+/**
+ * POST /api/members/:id/approve
+ * Approve a pending website application. Membership runs one year from today.
+ */
+router.post('/:id/approve', async (req, res) => {
+  try {
+    const member = await Member.findById(req.params.id);
+    if (!member) {
+      return res
+        .status(404)
+        .json({ success: false, message: 'Member not found.' });
+    }
+    if (member.approvalStatus !== 'pending') {
+      return res
+        .status(400)
+        .json({ success: false, message: 'This member is already approved.' });
+    }
+
+    const start = new Date();
+    const end = new Date(start);
+    end.setFullYear(end.getFullYear() + 1);
+
+    member.approvalStatus = 'approved';
+    member.membershipStartDate = start;
+    member.membershipEndDate = end;
+    await member.save();
+
+    // Welcome email is best-effort: approval stands even if email isn't configured
+    let emailSent = true;
+    try {
+      await sendApprovalEmail(member);
+    } catch (emailErr) {
+      emailSent = false;
+      console.error('Approval email failed:', emailErr.message);
+    }
+
+    res.json({
+      success: true,
+      message: emailSent
+        ? `${member.fullName} approved and notified by email.`
+        : `${member.fullName} approved (welcome email could not be sent).`,
+      data: member,
+    });
+  } catch (error) {
+    console.error('Approve member error:', error);
+    res
+      .status(500)
+      .json({ success: false, message: 'Failed to approve member.' });
   }
 });
 

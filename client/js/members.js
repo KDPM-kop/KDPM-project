@@ -143,13 +143,15 @@
         <td style="font-size: 13px; color: var(--text-secondary);">${escapeHTML(m.email)}</td>
         <td style="font-size: 13px;">${escapeHTML(m.phone)}</td>
         <td>${escapeHTML(m.specialization || '—')}</td>
-        <td>${statusBadge(m.membershipStatus)}</td>
-        <td style="font-size: 13px; color: var(--text-muted);">${formatDate(m.membershipEndDate)}</td>
+        <td>${statusBadge(m.approvalStatus === 'pending' ? 'pending_approval' : m.membershipStatus)}</td>
+        <td style="font-size: 13px; color: var(--text-muted);">${m.approvalStatus === 'pending' ? '—' : formatDate(m.membershipEndDate)}</td>
         <td>
           <div class="table-actions">
             <button class="action-btn view" title="View Details" onclick="window.location.href='member-detail.html?id=${m._id}'">👁</button>
             <button class="action-btn edit" title="Edit" onclick="window.membersPage.openEdit('${m._id}')">✏️</button>
-            <button class="action-btn remind" title="Send Reminder" onclick="window.membersPage.sendReminder('${m._id}')">📧</button>
+            ${m.approvalStatus === 'pending'
+              ? `<button class="action-btn view" title="Approve" onclick="window.membersPage.approve('${m._id}')">✅</button>`
+              : `<button class="action-btn remind" title="Send Reminder" onclick="window.membersPage.sendReminder('${m._id}')">📧</button>`}
             <button class="action-btn delete" title="Delete" onclick="window.membersPage.openDelete('${m._id}', '${escapeHTML(m.fullName)}')">🗑️</button>
           </div>
         </td>
@@ -336,6 +338,21 @@
     }
   }
 
+  // ---- Approve application ----
+
+  async function approve(id) {
+    if (!confirm('Approve this application? Their membership will start today.')) return;
+    try {
+      const data = await AuthService.apiRequest(`/members/${id}/approve`, {
+        method: 'POST',
+      });
+      showToast(data.message, 'success');
+      loadMembers();
+    } catch (error) {
+      showToast('Failed to approve: ' + error.message, 'error');
+    }
+  }
+
   // ---- Expose functions to global scope for onclick handlers ----
   window.membersPage = {
     goToPage(page) {
@@ -345,6 +362,7 @@
     openEdit: openEditModal,
     openDelete: openDeleteModal,
     sendReminder,
+    approve,
   };
 
   function escapeHTML(str) {

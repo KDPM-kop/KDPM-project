@@ -67,7 +67,24 @@
     return m.specialization || 'Medical Professional';
   }
 
+  // Uploaded images are stored as data URLs; older records hold Drive links
+  const isImageData = (v) => /^data:image\/(jpeg|png|webp);base64,/.test(v || '');
+  const isHttpUrl = (v) => /^https?:\/\//i.test(v || '');
+
+  function renderPaymentScreenshot(value) {
+    if (isImageData(value)) {
+      return `<img class="uploaded-image" src="${value}" alt="Payment screenshot">`;
+    }
+    if (isHttpUrl(value)) {
+      return `<a href="${escapeHTML(value)}" target="_blank" rel="noopener noreferrer">View Screenshot</a>`;
+    }
+    return escapeHTML(value);
+  }
+
   function renderMember(m) {
+    const isPending = m.approvalStatus === 'pending';
+    const badge = statusBadge(isPending ? 'pending_approval' : m.membershipStatus);
+
     // Header
     const displayName = formatDisplayName(m.fullName);
     const initials = m.fullName
@@ -79,23 +96,33 @@
       .slice(0, 2);
 
     document.getElementById('memberHeader').innerHTML = `
-      <div class="detail-avatar">${initials}</div>
+      <div class="detail-avatar${isImageData(m.profilePhoto) ? ' has-photo' : ''}"
+        ${isImageData(m.profilePhoto) ? `style="background-image: url('${m.profilePhoto}')"` : ''}>${escapeHTML(initials)}</div>
       <div class="detail-info">
         <h2>${escapeHTML(displayName)}</h2>
         <p>${escapeHTML(buildDesignationLine(m))} • ${escapeHTML(m.qualification || '')}</p>
-        <div style="margin-top: 6px;">${statusBadge(m.membershipStatus)}</div>
+        <div style="margin-top: 6px;">${badge}</div>
       </div>
       <div class="detail-actions">
+        ${isPending ? `
+        <button class="btn btn-success btn-sm" id="approveBtn">✅ Approve</button>
+        <button class="btn btn-danger btn-sm" id="rejectBtn">✖ Reject</button>
+        <button class="btn btn-outline btn-sm" id="editBtn">✏️ Edit</button>` : `
         <button class="btn btn-outline btn-sm" id="editBtn">✏️ Edit</button>
         <button class="btn btn-warning btn-sm" id="sendReminderBtn">📧 Send Reminder</button>
-        <button class="btn btn-danger btn-sm" id="deleteMemberBtn">🗑️ Delete</button>
+        <button class="btn btn-danger btn-sm" id="deleteMemberBtn">🗑️ Delete</button>`}
       </div>
     `;
 
     // Event listeners for action buttons
     document.getElementById('editBtn').addEventListener('click', toggleEdit);
-    document.getElementById('sendReminderBtn').addEventListener('click', sendReminder);
-    document.getElementById('deleteMemberBtn').addEventListener('click', deleteMember);
+    if (isPending) {
+      document.getElementById('approveBtn').addEventListener('click', approveMember);
+      document.getElementById('rejectBtn').addEventListener('click', rejectMember);
+    } else {
+      document.getElementById('sendReminderBtn').addEventListener('click', sendReminder);
+      document.getElementById('deleteMemberBtn').addEventListener('click', deleteMember);
+    }
 
     // Personal info
     document.getElementById('personalInfo').innerHTML = `
@@ -158,7 +185,7 @@
       ${m.paymentScreenshot ? `
       <div class="info-item" style="grid-column: 1 / -1;">
         <div class="info-label">Payment Screenshot</div>
-        <div class="info-value"><a href="${escapeHTML(m.paymentScreenshot)}" target="_blank" rel="noopener noreferrer">View Screenshot</a></div>
+        <div class="info-value">${renderPaymentScreenshot(m.paymentScreenshot)}</div>
       </div>` : ''}
     `;
 
@@ -174,7 +201,11 @@
     document.getElementById('membershipInfo').innerHTML = `
       <div class="info-item">
         <div class="info-label">Status</div>
-        <div class="info-value">${statusBadge(m.membershipStatus)}</div>
+        <div class="info-value">${badge}</div>
+      </div>
+      <div class="info-item">
+        <div class="info-label">Membership Type</div>
+        <div class="info-value">${escapeHTML(m.membershipType || '—')}</div>
       </div>
       <div class="info-item">
         <div class="info-label">Start Date</div>
@@ -192,7 +223,7 @@
       </div>
       <div class="info-item">
         <div class="info-label">Source</div>
-        <div class="info-value">${m.source === 'google_sheet' ? '📋 Google Sheet' : '✍️ Manual Entry'}</div>
+        <div class="info-value">${{ google_sheet: '📋 Google Sheet', website: '🌐 Website Sign-up' }[m.source] || '✍️ Manual Entry'}</div>
       </div>
       <div class="info-item">
         <div class="info-label">Last Reminder Sent</div>
@@ -223,7 +254,10 @@
     document.getElementById('eSpecialInterests').value = m.specialInterests || '';
     document.getElementById('eDob').value = m.dob || '';
     document.getElementById('eGender').value = m.gender || '';
-    document.getElementById('ePaymentScreenshot').value = m.paymentScreenshot || '';
+    // Uploaded images are too large for a text box; only show links here
+    const payment = document.getElementById('ePaymentScreenshot');
+    payment.value = isImageData(m.paymentScreenshot) ? '' : m.paymentScreenshot || '';
+    payment.placeholder = isImageData(m.paymentScreenshot) ? 'Uploaded image (shown above)' : '';
     document.getElementById('eStatus').value = m.membershipStatus || 'active';
     document.getElementById('eStartDate').value = formatDateInput(m.membershipStartDate);
     document.getElementById('eEndDate').value = formatDateInput(m.membershipEndDate);
@@ -255,6 +289,8 @@
     formData.forEach((val, key) => {
       if (val !== undefined) body[key] = val;
     });
+    // Never send an empty link over an uploaded image
+    if (!body.paymentScreenshot) delete body.paymentScreenshot;
 
     try {
       await AuthService.apiRequest(`/members/${memberId}`, {
@@ -280,6 +316,30 @@
       loadMember(); // Reload to update lastReminderSent
     } catch (error) {
       showToast('Failed: ' + error.message, 'error');
+    }
+  }
+
+  async function approveMember() {
+    if (!confirm('Approve this application? Their membership will start today.')) return;
+    try {
+      const data = await AuthService.apiRequest(`/members/${memberId}/approve`, {
+        method: 'POST',
+      });
+      showToast(data.message, 'success');
+      loadMember();
+    } catch (error) {
+      showToast('Approve failed: ' + error.message, 'error');
+    }
+  }
+
+  async function rejectMember() {
+    if (!confirm('Reject this application? It will be permanently deleted.')) return;
+    try {
+      await AuthService.apiRequest(`/members/${memberId}`, { method: 'DELETE' });
+      showToast('Application rejected.', 'success');
+      setTimeout(() => (window.location.href = 'members.html?status=pending_approval'), 1000);
+    } catch (error) {
+      showToast('Reject failed: ' + error.message, 'error');
     }
   }
 
