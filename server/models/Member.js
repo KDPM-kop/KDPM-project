@@ -67,6 +67,12 @@ const memberSchema = new mongoose.Schema(
       type: String,
       default: '',
     },
+    // Position in the association (see config/ranks.js); '' = no rank
+    rank: {
+      type: String,
+      default: '',
+      trim: true,
+    },
     designation: {
       type: String,
       default: '',

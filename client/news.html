@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="KDPM Medical Association - Members Management">
+  <title>News - KDPM Admin</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚕️</text></svg>">
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Sidebar Overlay (mobile) -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header" style="cursor: pointer;" onclick="window.location.href='index.html'">
+        <div class="sidebar-brand">
+          <div class="brand-icon">⚕️</div>
+          <div class="brand-text">
+            <h2>KDPM</h2>
+            <span>Medical Association</span>
+          </div>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-label">Main Menu</div>
+        <a href="dashboard.html" class="nav-item">
+          <span class="nav-icon">📊</span>
+          Dashboard
+        </a>
+        <a href="members.html" class="nav-item">
+          <span class="nav-icon">👥</span>
+          Members
+        </a>
+        <a href="news.html" class="nav-item active">
+          <span class="nav-icon">📰</span>
+          News
+        </a>
+        <div class="nav-label">Actions</div>
+        <a href="#" class="nav-item" id="navSyncSheets">
+          <span class="nav-icon">📋</span>
+          Sync Google Sheet
+        </a>
+        <a href="#" class="nav-item" id="navExportCSV">
+          <span class="nav-icon">📥</span>
+          Export CSV
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <button class="logout-btn" id="logoutBtn">
+          <span class="nav-icon">🚪</span>
+          Logout
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Top Header -->
+      <header class="top-header">
+        <div class="header-left">
+          <button class="mobile-menu-btn" id="mobileMenuBtn">☰</button>
+          <div>
+            <div class="page-title">News</div>
+            <div class="page-subtitle">Posts shown on the home page</div>
+          </div>
+        </div>
+        <div class="header-right">
+          <a href="index.html#news" class="btn btn-outline" target="_blank" rel="noopener">View on site ↗</a>
+          <button class="btn btn-primary" id="addNewsBtn">➕ Add News</button>
+        </div>
+      </header>
+
+      <!-- Page Content -->
+      <div class="page-container">
+        <div class="news-admin-list" id="newsList">
+          <div class="spinner"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Add/Edit News Modal -->
+  <div class="modal-overlay" id="newsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="newsModalTitle">Add News</h2>
+        <button class="modal-close" id="newsModalClose" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="newsForm" novalidate>
+          <div class="form-grid">
+            <div class="form-group full-width">
+              <label class="form-label" for="nTitle">Title *</label>
+              <input type="text" class="form-control" id="nTitle" name="title" maxlength="200" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="nDate">Date</label>
+              <input type="date" class="form-control" id="nDate" name="publishedAt">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="nImage">Picture (optional)</label>
+              <input type="file" class="form-control" id="nImage" accept="image/jpeg,image/png,image/webp">
+            </div>
+            <div class="form-group full-width" id="nImagePreviewGroup" style="display: none;">
+              <img id="nImagePreview" class="news-admin-preview" alt="Selected picture">
+              <button type="button" class="btn btn-ghost btn-sm" id="nImageRemove">Remove picture</button>
+            </div>
+            <div class="form-group full-width">
+              <label class="form-label" for="nBody">Text *</label>
+              <textarea class="form-control" id="nBody" name="body" rows="8" maxlength="10000" required></textarea>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" id="newsCancel">Cancel</button>
+        <button class="btn btn-primary" id="newsSave">Publish</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="js/auth.js"></script>
+  <script src="js/news-admin.js"></script>
+</body>
+</html>

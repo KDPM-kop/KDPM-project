@@ -1,6 +1,8 @@
 const express = require('express');
 const Member = require('../models/Member');
 const { formatDoctorName } = require('../utils/formatName');
+const News = require('../models/News');
+const { RANKS } = require('../config/ranks');
 const router = express.Router();
 
 /**
@@ -14,12 +16,13 @@ router.get('/members', async (req, res) => {
       membershipStatus: 'active',
       approvalStatus: { $ne: 'pending' },
     })
-      .select('fullName qualification specialization address membershipType notes profilePhoto profilePicLink designation primaryAssociation mmcNumber labAttachments hobbies specialInterests gender')
+      .select('fullName rank qualification specialization address membershipType notes profilePhoto profilePicLink designation primaryAssociation mmcNumber labAttachments hobbies specialInterests gender')
       .sort({ fullName: 1 });
 
     res.json({
       success: true,
       data: members,
+      ranks: RANKS, // display order, highest priority first
     });
   } catch (error) {
     console.error('Error fetching public members:', error);
@@ -27,6 +30,25 @@ router.get('/members', async (req, res) => {
       success: false,
       message: 'Server error while fetching members',
     });
+  }
+});
+
+/**
+ * GET /api/public/news
+ * Latest news posts for the home page. ?limit= (default 12, max 50)
+ */
+router.get('/news', async (req, res) => {
+  try {
+    const limit = Math.min(Math.max(parseInt(req.query.limit) || 12, 1), 50);
+    const news = await News.find({ publishedAt: { $lte: new Date() } })
+      .sort({ publishedAt: -1, createdAt: -1 })
+      .limit(limit)
+      .select('title body image publishedAt')
+      .lean();
+    res.json({ success: true, data: news });
+  } catch (error) {
+    console.error('Error fetching public news:', error);
+    res.status(500).json({ success: false, message: 'Server error while fetching news' });
   }
 });
 

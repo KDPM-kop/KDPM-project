@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>APMKD - Home</title>
+    <meta name="description" content="Association of Pathologists & Microbiologists Kolhapur District — news and member directory." />
     <link
       href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
       rel="stylesheet"
@@ -26,16 +27,15 @@
           APMKD
         </a>
         <div class="nav-links">
-          <a href="#about">About</a>
-          <a href="#members">Members</a>
-          <a href="#join" data-open-join>Join</a>
-          <a href="login.html" class="btn btn-outline" id="adminAuthBtn">Admin Login</a>
+          <a href="index.html" class="active" aria-current="page">Home</a>
+          <a href="index.html#news">News</a>
+          <a href="directory.html">Members</a>
         </div>
       </div>
     </nav>
 
     <!-- Hero Section -->
-    <header id="about" class="hero-section">
+    <header class="hero-section">
       <div class="hero-inner">
         <!-- Logo placeholder (swap for the real logo image when available) -->
         <div class="hero-logo" aria-hidden="true">APMKD</div>
@@ -50,265 +50,40 @@
           <p class="hero-regn">Soc. Regn. No. : Kolhapur / 0001034 / 2025</p>
 
           <div class="hero-actions">
-            <a href="#members" class="btn-brand">View Our Members</a>
+            <a href="directory.html" class="btn-brand">View Our Members</a>
             <a href="#join" data-open-join class="btn-brand-outline">Become a Member</a>
           </div>
         </div>
       </div>
     </header>
 
-    <!-- Members Directory -->
-    <section id="members" class="directory-section">
-      <div class="directory-header">
-        <span class="directory-eyebrow">Member Directory</span>
-        <h2>Our Distinguished Members</h2>
-        <p>Meet the leaders driving excellence in medical innovation and care.</p>
-      </div>
-
-      <div class="directory-container">
-        <!-- Lifetime Members -->
-        <h3 class="section-title">Lifetime Members <span class="section-count" id="lifetimeCount"></span></h3>
-        <div class="members-grid" id="lifetimeMembersGrid" aria-busy="true">
-          <!-- Populated by JS -->
-          <div class="member-card skeleton" aria-hidden="true"><div class="member-card-bg"></div></div>
-          <div class="member-card skeleton" aria-hidden="true"><div class="member-card-bg"></div></div>
-          <div class="member-card skeleton" aria-hidden="true"><div class="member-card-bg"></div></div>
+    <!-- News -->
+    <section id="news" class="news-section">
+      <div class="section-container">
+        <div class="section-heading">
+          <span class="directory-eyebrow">Latest Updates</span>
+          <h2>News &amp; Announcements</h2>
+          <p>Events, meetings and updates from the association.</p>
         </div>
 
-        <!-- Temporary Members -->
-        <h3 class="section-title mt-4">Temporary Members <span class="section-count" id="temporaryCount"></span></h3>
-        <div class="members-grid" id="temporaryMembersGrid" aria-busy="true">
-          <!-- Populated by JS -->
-          <div class="member-card skeleton" aria-hidden="true"><div class="member-card-bg"></div></div>
-          <div class="member-card skeleton" aria-hidden="true"><div class="member-card-bg"></div></div>
-          <div class="member-card skeleton" aria-hidden="true"><div class="member-card-bg"></div></div>
+        <div class="news-grid" id="newsGrid" aria-busy="true">
+          <article class="news-card skeleton" aria-hidden="true"></article>
+          <article class="news-card skeleton" aria-hidden="true"></article>
+          <article class="news-card skeleton" aria-hidden="true"></article>
         </div>
       </div>
     </section>
 
-    <!-- Member Detail Modal -->
-    <div id="memberModal" class="modal-overlay">
-      <div class="modal-content public-modal">
-        <div class="modal-banner"></div>
-        <button class="modal-close" id="closeModalBtn">&times;</button>
-        
-        <div class="modal-header-premium">
-          <div class="avatar-container">
-            <div class="member-avatar large" id="modalAvatar">AA</div>
-          </div>
-          <div class="header-text">
-            <h2 id="modalName">Dr. Name</h2>
-            <div class="badge-row">
-              <span class="role-badge" id="modalRole">MEMBER</span>
-              <span class="gender-badge" id="modalGender"></span>
-            </div>
-          </div>
-        </div>
-
-        <div class="modal-body-premium">
-          <div class="info-grid-modern">
-            <div class="info-item-modern" id="groupQualification">
-              <div class="info-icon">🎓</div>
-              <div class="info-content">
-                <label>Qualification</label>
-                <p id="modalQualification">—</p>
-              </div>
-            </div>
-            
-            <div class="info-item-modern" id="groupMmc">
-              <div class="info-icon">🆔</div>
-              <div class="info-content">
-                <label>MMC No</label>
-                <p id="modalMmcNumber">—</p>
-              </div>
-            </div>
-
-            <div class="info-item-modern" id="groupLocation">
-              <div class="info-icon">📍</div>
-              <div class="info-content">
-                <label>Primary Location</label>
-                <p id="modalAddress">—</p>
-              </div>
-            </div>
-
-            <div class="info-item-modern" id="groupLab">
-              <div class="info-icon">🔬</div>
-              <div class="info-content">
-                <label>Lab Attachments</label>
-                <p id="modalLabAttachments">—</p>
-              </div>
-            </div>
-          </div>
-
-          <div class="full-width-info" id="groupHobbies">
-            <div class="info-label-row">
-              <span class="dot"></span>
-              <label>Hobbies & Interests</label>
-            </div>
-            <p id="modalHobbies" class="content-box">—</p>
-          </div>
-
-          <div class="full-width-info" id="groupInterests">
-            <div class="info-label-row">
-              <span class="dot primary"></span>
-              <label>Special Interests</label>
-            </div>
-            <p id="modalSpecialInterests" class="content-box highlight">—</p>
-          </div>
-
-          <div class="full-width-info" id="notesGroup">
-            <div class="info-label-row">
-              <span class="dot warning"></span>
-              <label>Additional Information</label>
-            </div>
-            <p id="modalNotes" class="content-box notes">—</p>
-          </div>
-        </div>
-        
-        <div class="modal-footer-premium">
-          <p>Verified Professional Member of APMKD Medical Association</p>
-        </div>
-      </div>
-    </div>
-
-    <!-- Membership sign-up: floating button + panel -->
-    <button type="button" class="join-fab" id="joinFab" aria-expanded="false" aria-controls="joinPanel">
-      <span class="fab-icon" aria-hidden="true">+</span> Join APMKD
-    </button>
-
-    <section class="join-panel" id="joinPanel" role="dialog" aria-modal="false" aria-labelledby="joinTitle" aria-hidden="true">
-      <div class="join-panel-header">
+    <!-- Members call-to-action -->
+    <section class="cta-band">
+      <div class="cta-inner">
         <div>
-          <h2 id="joinTitle">Become a Member</h2>
-          <p>Apply for APMKD membership. Your application is reviewed before it appears in the directory.</p>
+          <h2>Meet our members</h2>
+          <p>Browse the pathologists and microbiologists of Kolhapur district.</p>
         </div>
-        <button type="button" class="join-close" id="joinClose" aria-label="Close sign-up form">&times;</button>
-      </div>
-
-      <div class="join-panel-body">
-        <form id="joinForm" novalidate>
-          <h3 class="join-section-title">Personal details</h3>
-          <div class="join-row">
-            <div class="join-field">
-              <label for="jFirstName">First name <span class="req">*</span></label>
-              <input id="jFirstName" name="firstName" autocomplete="given-name" maxlength="100" required>
-            </div>
-            <div class="join-field">
-              <label for="jLastName">Last name <span class="req">*</span></label>
-              <input id="jLastName" name="lastName" autocomplete="family-name" maxlength="100" required>
-            </div>
-          </div>
-          <div class="join-row">
-            <div class="join-field">
-              <label for="jEmail">Email <span class="req">*</span></label>
-              <input id="jEmail" name="email" type="email" autocomplete="email" maxlength="200" required>
-            </div>
-            <div class="join-field">
-              <label for="jPhone">Mobile number <span class="req">*</span></label>
-              <input id="jPhone" name="phone" type="tel" autocomplete="tel" maxlength="20" required>
-            </div>
-          </div>
-          <div class="join-row">
-            <div class="join-field">
-              <label for="jGender">Sex</label>
-              <select id="jGender" name="gender">
-                <option value="">Select…</option>
-                <option>Male</option>
-                <option>Female</option>
-                <option>Other</option>
-              </select>
-            </div>
-            <div class="join-field">
-              <label for="jDob">Date of birth</label>
-              <input id="jDob" name="dob" type="date">
-            </div>
-          </div>
-
-          <h3 class="join-section-title">Professional details</h3>
-          <div class="join-row">
-            <div class="join-field">
-              <label for="jQualification">Qualification <span class="req">*</span></label>
-              <input id="jQualification" name="qualification" placeholder="e.g. MD Pathology" maxlength="200" required>
-            </div>
-            <div class="join-field">
-              <label for="jSpecialization">Specialization</label>
-              <input id="jSpecialization" name="specialization" maxlength="200">
-            </div>
-          </div>
-          <div class="join-row">
-            <div class="join-field">
-              <label for="jMmc">MMC No</label>
-              <input id="jMmc" name="mmcNumber" maxlength="50">
-            </div>
-            <div class="join-field">
-              <label for="jDesignation">Designation</label>
-              <input id="jDesignation" name="designation" placeholder="e.g. Consultant Pathologist" maxlength="200">
-            </div>
-          </div>
-          <div class="join-field">
-            <label for="jPrimaryAssociation">Primary association</label>
-            <input id="jPrimaryAssociation" name="primaryAssociation" placeholder="Gov / Private, institution or lab name" maxlength="300">
-          </div>
-          <div class="join-field">
-            <label for="jLabAttachments">Laboratory attachments</label>
-            <input id="jLabAttachments" name="labAttachments" placeholder="Labs you are attached to, comma separated" maxlength="500">
-          </div>
-          <div class="join-field">
-            <label for="jAddress">Address</label>
-            <textarea id="jAddress" name="address" rows="2" autocomplete="street-address" maxlength="500"></textarea>
-          </div>
-
-          <h3 class="join-section-title">About you</h3>
-          <div class="join-field">
-            <label for="jSpecialInterests">Special interests</label>
-            <input id="jSpecialInterests" name="specialInterests" maxlength="1000">
-          </div>
-          <div class="join-field">
-            <label for="jHobbies">Hobbies</label>
-            <input id="jHobbies" name="hobbies" maxlength="1000">
-          </div>
-
-          <h3 class="join-section-title">Membership</h3>
-          <div class="join-field">
-            <label for="jMembershipType">Membership type <span class="req">*</span></label>
-            <select id="jMembershipType" name="membershipType" required>
-              <option value="">Select…</option>
-              <option>Lifetime Membership</option>
-              <option>Temporary Membership</option>
-            </select>
-          </div>
-          <div class="join-field">
-            <label for="jPayment">Screenshot of payment <span class="req">*</span></label>
-            <label class="join-upload" for="jPayment">
-              <span class="join-upload-thumb" id="jPaymentThumb" aria-hidden="true">🧾</span>
-              <span class="join-upload-text" id="jPaymentText">Choose an image…</span>
-              <input id="jPayment" type="file" accept="image/jpeg,image/png,image/webp" required>
-            </label>
-          </div>
-          <div class="join-field">
-            <label for="jPhoto">Profile photo</label>
-            <label class="join-upload" for="jPhoto">
-              <span class="join-upload-thumb" id="jPhotoThumb" aria-hidden="true">👤</span>
-              <span class="join-upload-text" id="jPhotoText">Optional, shown in the directory</span>
-              <input id="jPhoto" type="file" accept="image/jpeg,image/png,image/webp">
-            </label>
-          </div>
-
-          <div class="join-hp" aria-hidden="true">
-            <label for="jWebsite">Website</label>
-            <input id="jWebsite" name="website" tabindex="-1" autocomplete="off">
-          </div>
-
-          <div class="join-error" id="joinError" role="alert"></div>
-          <button type="submit" class="join-submit" id="joinSubmit">Submit application</button>
-          <p class="join-footnote">Fields marked <span style="color:#d11275">*</span> are required.</p>
-        </form>
-
-        <div class="join-success" id="joinSuccess" role="status">
-          <div class="join-success-icon" aria-hidden="true">✓</div>
-          <h3>Application submitted</h3>
-          <p>Thank you! The association will review your application. You'll receive an email once it's approved.</p>
-          <button type="button" class="join-submit" id="joinDone">Close</button>
+        <div class="cta-actions">
+          <a href="directory.html" class="btn-brand">View Member Directory</a>
+          <a href="#join" data-open-join class="btn-brand-ghost">Become a Member</a>
         </div>
       </div>
     </section>
@@ -326,14 +101,15 @@
           <p>Station Road, Kolhapur.</p>
         </div>
         <nav class="footer-links" aria-label="Footer">
-          <a href="#members">Member Directory</a>
+          <a href="directory.html">Members</a>
           <a href="#join" data-open-join>Become a Member</a>
-          <a href="login.html">Admin Login</a>
+          <a href="login.html" id="footerAdminLink">Admin Login</a>
         </nav>
       </div>
       <div class="footer-bottom">&copy; <span id="footerYear">2026</span> APMKD. All rights reserved.</div>
     </footer>
 
+    <script src="js/public.js"></script>
     <script src="js/home.js"></script>
     <script src="js/join.js"></script>
   </body>

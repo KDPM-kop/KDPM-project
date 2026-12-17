@@ -14,9 +14,35 @@
   }
 
   let memberData = null;
+  let ranks = [];
 
-  // Load member
+  // Load member (and the rank list for the edit form)
   loadMember();
+  loadRanks();
+
+  async function loadRanks() {
+    try {
+      const data = await AuthService.apiRequest('/members/ranks');
+      ranks = data.data || [];
+    } catch (error) {
+      ranks = [];
+    }
+    if (memberData) fillRankOptions(memberData.rank);
+  }
+
+  function fillRankOptions(current) {
+    const select = document.getElementById('eRank');
+    const options = [...ranks];
+    // keep a rank that was removed from the list so saving doesn't clear it
+    if (current && !options.includes(current)) options.push(current);
+    select.innerHTML =
+      '<option value="">No rank</option>' +
+      options.map((r) => `<option value="${escapeHTML(r)}">${escapeHTML(r)}</option>`).join('');
+    select.value = current || '';
+    document.getElementById('eRankHint').textContent = ranks.length
+      ? ''
+      : 'No ranks set up yet (server/config/ranks.js).';
+  }
 
   async function loadMember() {
     try {
@@ -204,6 +230,10 @@
         <div class="info-value">${badge}</div>
       </div>
       <div class="info-item">
+        <div class="info-label">Rank</div>
+        <div class="info-value">${escapeHTML(m.rank || '—')}</div>
+      </div>
+      <div class="info-item">
         <div class="info-label">Membership Type</div>
         <div class="info-value">${escapeHTML(m.membershipType || '—')}</div>
       </div>
@@ -263,6 +293,7 @@
     document.getElementById('eEndDate').value = formatDateInput(m.membershipEndDate);
     document.getElementById('eAddress').value = m.address || '';
     document.getElementById('eNotes').value = m.notes || '';
+    fillRankOptions(m.rank);
   }
 
   function toggleEdit() {

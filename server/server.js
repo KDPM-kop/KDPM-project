@@ -10,6 +10,7 @@ const authRoutes = require('./routes/auth');
 const memberRoutes = require('./routes/members');
 const sheetsRoutes = require('./routes/sheets');
 const publicRoutes = require('./routes/public');
+const newsRoutes = require('./routes/news');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -21,6 +22,7 @@ app.set('trust proxy', true);
 app.use(cors());
 // Sign-up form carries resized images, so it gets a larger body limit
 app.use('/api/public/register', express.json({ limit: '4mb' }));
+app.use('/api/news', express.json({ limit: '4mb' }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
@@ -32,6 +34,7 @@ app.use('/api/public', publicRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/members', memberRoutes);
 app.use('/api/sheets', sheetsRoutes);
+app.use('/api/news', newsRoutes);
 
 // Health check
 app.get('/api/health', (req, res) => {

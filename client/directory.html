@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>APMKD - Members</title>
+    <meta name="description" content="Member directory of the Association of Pathologists & Microbiologists Kolhapur District." />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/styles.css" />
+    <link rel="stylesheet" href="css/home.css" />
+    <link rel="stylesheet" href="css/join.css" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚕️</text></svg>">
+  </head>
+  <body class="home-body">
+    <!-- Navbar -->
+    <nav class="public-nav">
+      <div class="nav-container">
+        <a href="index.html" class="nav-logo" aria-label="APMKD home">
+          <span class="nav-logo-mark">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
+            </svg>
+          </span>
+          APMKD
+        </a>
+        <div class="nav-links">
+          <a href="index.html">Home</a>
+          <a href="index.html#news">News</a>
+          <a href="directory.html" class="active" aria-current="page">Members</a>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Page banner -->
+    <header class="page-banner">
+      <div class="page-banner-inner">
+        <span class="hero-eyebrow">Member Directory</span>
+        <h1>Our Distinguished Members</h1>
+        <p>Meet the pathologists and microbiologists of Kolhapur district.</p>
+      </div>
+    </header>
+
+    <!-- Members Directory -->
+    <section id="members" class="directory-section">
+      <div class="directory-container" id="directorySections" aria-busy="true">
+        <h3 class="section-title">Members</h3>
+        <div class="members-grid">
+          <div class="member-card skeleton" aria-hidden="true"><div class="member-card-bg"></div></div>
+          <div class="member-card skeleton" aria-hidden="true"><div class="member-card-bg"></div></div>
+          <div class="member-card skeleton" aria-hidden="true"><div class="member-card-bg"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Member profile (full-screen showcase) -->
+    <div class="showcase" id="memberShowcase" role="dialog" aria-modal="true" aria-labelledby="showcaseName" aria-hidden="true">
+      <div class="showcase-stage" id="showcaseStage">
+        <!-- Left: portrait -->
+        <div class="showcase-visual" id="showcaseVisual">
+          <span class="showcase-watermark" id="showcaseWatermark" aria-hidden="true"></span>
+          <div class="showcase-portrait" id="showcasePortrait"></div>
+        </div>
+
+        <!-- Right: details -->
+        <div class="showcase-info">
+          <div class="showcase-info-inner" id="showcaseInfo">
+            <div class="showcase-tags anim">
+              <span class="showcase-rank" id="showcaseRank"></span>
+              <span class="showcase-type" id="showcaseType"></span>
+            </div>
+            <h2 class="showcase-name anim" id="showcaseName"></h2>
+            <p class="showcase-role anim" id="showcaseRole"></p>
+            <div class="showcase-divider anim" aria-hidden="true"></div>
+
+            <dl class="showcase-facts anim" id="showcaseFacts"></dl>
+
+            <div class="showcase-block anim" id="showcaseInterestsBlock">
+              <h3>Special Interests</h3>
+              <p id="showcaseInterests"></p>
+            </div>
+            <div class="showcase-block anim" id="showcaseHobbiesBlock">
+              <h3>Hobbies</h3>
+              <p id="showcaseHobbies"></p>
+            </div>
+            <div class="showcase-block anim" id="showcaseNotesBlock">
+              <h3>Additional Information</h3>
+              <p id="showcaseNotes"></p>
+            </div>
+
+            <p class="showcase-verified anim">Verified Professional Member of APMKD</p>
+          </div>
+
+          <div class="showcase-nav">
+            <button type="button" class="showcase-arrow" id="showcasePrev" aria-label="Previous member">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <span class="showcase-counter" id="showcaseCounter"></span>
+            <button type="button" class="showcase-arrow" id="showcaseNext" aria-label="Next member">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <button type="button" class="showcase-close" id="showcaseClose" aria-label="Close profile">&times;</button>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="public-footer">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <strong>APMKD</strong>
+          <p>Association of Pathologists &amp; Microbiologists Kolhapur District</p>
+          <p>Soc. Regn. No. : Kolhapur / 0001034 / 2025</p>
+        </div>
+        <div class="footer-contact">
+          <p>C. S. No. 511 / K / 2 A, G - 3 Arihant Towers,</p>
+          <p>Station Road, Kolhapur.</p>
+        </div>
+        <nav class="footer-links" aria-label="Footer">
+          <a href="directory.html">Members</a>
+          <a href="#join" data-open-join>Become a Member</a>
+          <a href="login.html" id="footerAdminLink">Admin Login</a>
+        </nav>
+      </div>
+      <div class="footer-bottom">&copy; <span id="footerYear">2026</span> APMKD. All rights reserved.</div>
+    </footer>
+
+    <script src="js/public.js"></script>
+    <script src="js/directory.js"></script>
+    <script src="js/join.js"></script>
+  </body>
+</html>

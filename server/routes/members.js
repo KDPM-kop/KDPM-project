@@ -2,6 +2,7 @@ const express = require('express');
 const Member = require('../models/Member');
 const authMiddleware = require('../middleware/auth');
 const { exportToCSV } = require('../utils/csvExport');
+const { RANKS } = require('../config/ranks');
 const {
   sendManualReminder,
   sendApprovalEmail,
@@ -69,6 +70,14 @@ router.get('/stats', async (req, res) => {
     console.error('Stats error:', error);
     res.status(500).json({ success: false, message: 'Failed to fetch stats.' });
   }
+});
+
+/**
+ * GET /api/members/ranks
+ * Configured ranks, highest priority first (for the admin rank picker)
+ */
+router.get('/ranks', (req, res) => {
+  res.json({ success: true, data: RANKS });
 });
 
 /**
@@ -284,7 +293,20 @@ router.put('/:id', async (req, res) => {
       'membershipStatus',
       'notes',
       'profilePhoto',
+      'rank',
     ];
+
+    if (
+      req.body.rank !== undefined &&
+      req.body.rank !== '' &&
+      req.body.rank !== member.rank && // keep a rank that was later removed from the list
+      !RANKS.includes(req.body.rank)
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: 'Unknown rank. Ranks are set in server/config/ranks.js.',
+      });
+    }
 
     allowedFields.forEach((field) => {
       if (req.body[field] !== undefined) {
