@@ -101,19 +101,13 @@
   }
 
   /**
-   * Build "Designation At Primary Association" subtitle line.
+   * Header line: designation (position in the association) and qualification.
    */
   function buildDesignationLine(m) {
-    const designation = (m.designation || '').trim();
-    const primaryAssociation = (m.primaryAssociation || '').trim();
-    if (designation && primaryAssociation) {
-      return `${designation} At ${primaryAssociation}`;
-    } else if (designation) {
-      return designation;
-    } else if (primaryAssociation) {
-      return primaryAssociation;
-    }
-    return m.specialization || 'Medical Professional';
+    return [m.designation, m.qualification]
+      .map((v) => (v || '').trim())
+      .filter(Boolean)
+      .join(' • ');
   }
 
   // Uploaded images are stored as data URLs; older records hold Drive links
@@ -149,7 +143,7 @@
         ${isImageData(m.profilePhoto) ? `style="background-image: url('${m.profilePhoto}')"` : ''}>${escapeHTML(initials)}</div>
       <div class="detail-info">
         <h2>${escapeHTML(displayName)}${m.membershipNumber ? ` <span class="member-no-badge">No. ${m.membershipNumber}</span>` : ''}</h2>
-        <p>${escapeHTML(buildDesignationLine(m))} • ${escapeHTML(m.qualification || '')}</p>
+        <p>${escapeHTML(buildDesignationLine(m))}</p>
         <div style="margin-top: 6px;">${badge}</div>
       </div>
       <div class="detail-actions">

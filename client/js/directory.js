@@ -10,6 +10,9 @@ document.addEventListener('DOMContentLoaded', () => {
   setupShowcase();
 });
 
+const isPlaceholder = (val) =>
+  !val || ['nil', 'n/a', 'na', 'none', '-', '—'].includes(String(val).toLowerCase().trim());
+
 let allMembers = [];
 let orderedMembers = [];
 
@@ -110,21 +113,10 @@ function formatDisplayName(fullName) {
 function createMemberCard(member) {
   const displayName = formatDisplayName(member.fullName);
   const initials = getInitials(member.fullName);
-  const designation = member.designation || '';
-  const primaryAssociation = member.primaryAssociation || '';
+  // Designation is the member's position in the association: a label
+  // under the name. Workplace details live in the profile.
+  const designation = isPlaceholder(member.designation) ? '' : member.designation.trim();
   const qualification = member.qualification || '';
-
-  // Build "Designation At Primary Association" subtitle
-  let subtitle = '';
-  if (designation && primaryAssociation) {
-    subtitle = `${designation} At ${primaryAssociation}`;
-  } else if (designation) {
-    subtitle = designation;
-  } else if (primaryAssociation) {
-    subtitle = primaryAssociation;
-  } else {
-    subtitle = 'Member';
-  }
 
   return `
     <div class="member-card" data-id="${escapeHTML(member._id)}" tabindex="0" role="button" aria-label="View profile of ${escapeHTML(displayName)}">
@@ -137,8 +129,8 @@ function createMemberCard(member) {
         </div>
         <div class="member-text-group">
           <h3 class="member-name">${escapeHTML(displayName)}</h3>
+          ${designation ? `<p class="member-designation">${escapeHTML(designation)}</p>` : ''}
           ${titleLine(member) ? `<p class="member-title-line">${escapeHTML(titleLine(member))}</p>` : ''}
-          <p class="member-role">${escapeHTML(subtitle)}</p>
           ${qualification ? `<p class="member-qualification">${escapeHTML(qualification)}</p>` : '<p class="member-qualification is-empty">&nbsp;</p>'}
         </div>
       </div>
@@ -217,15 +209,6 @@ const showcase = document.getElementById('memberShowcase');
 let showcaseIndex = -1;
 let returnFocusTo = null;
 
-const isPlaceholder = (val) =>
-  !val || ['nil', 'n/a', 'na', 'none', '-', '—'].includes(String(val).toLowerCase().trim());
-
-function roleLine(m) {
-  const d = (m.designation || '').trim();
-  const p = (m.primaryAssociation || '').trim();
-  if (d && p) return `${d} at ${p}`;
-  return d || p || 'Member';
-}
 
 function setupShowcase() {
   document.getElementById('showcaseClose').addEventListener('click', closeShowcase);
@@ -334,11 +317,12 @@ function fillShowcase(m) {
     (m.membershipType || '').toLowerCase().includes('life') ? 'Lifetime Member' : 'Member';
 
   document.getElementById('showcaseName').textContent = displayName;
-  document.getElementById('showcaseRole').textContent = roleLine(m);
+  document.getElementById('showcaseRole').textContent = isPlaceholder(m.designation) ? '' : m.designation;
 
   const facts = [
     ['Membership No', m.membershipNumber],
     ['Qualification', m.qualification],
+    ['Primary Association', m.primaryAssociation],
     ['Specialization', m.specialization],
     ['MMC No', m.mmcNumber],
     ['Location', m.address],

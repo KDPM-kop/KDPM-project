@@ -79,7 +79,7 @@
         </div>
         <div class="join-field">
           <label for="jDesignation">Designation</label>
-          <input id="jDesignation" name="designation" placeholder="e.g. Consultant Pathologist" maxlength="200">
+          <input id="jDesignation" name="designation" placeholder="Your position in the association, if any" maxlength="200">
         </div>
       </div>
       <div class="join-field">
