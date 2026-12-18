@@ -9,6 +9,7 @@
   let currentPage = 1;
   let currentSearch = '';
   let currentStatus = 'all';
+  let currentDesignation = '';
   let currentSort = 'createdAt';
   let currentSortOrder = 'desc';
   let editingMemberId = null;
@@ -41,6 +42,18 @@
   });
 
   // Status filter
+  // Designation filter (same list as the member form)
+  const designationFilter = document.getElementById('designationFilter');
+  designationFilter.insertAdjacentHTML(
+    'beforeend',
+    DESIGNATIONS.map((d) => `<option value="${d}">${d === 'Member' ? 'Members (no designation)' : d}</option>`).join('')
+  );
+  designationFilter.addEventListener('change', (e) => {
+    currentDesignation = e.target.value;
+    currentPage = 1;
+    loadMembers();
+  });
+
   document.getElementById('statusFilter').addEventListener('change', (e) => {
     currentStatus = e.target.value;
     currentPage = 1;
@@ -98,6 +111,7 @@
 
       if (currentSearch) params.set('search', currentSearch);
       if (currentStatus !== 'all') params.set('status', currentStatus);
+      if (currentDesignation) params.set('designation', currentDesignation);
 
       const data = await AuthService.apiRequest(`/members?${params}`);
       renderMembers(data.data.members);
@@ -147,9 +161,9 @@
         </td>
         <td style="font-size: 13px; color: var(--text-secondary);">${escapeHTML(m.email)}</td>
         <td style="font-size: 13px;">${escapeHTML(m.phone)}</td>
-        <td>${escapeHTML(m.specialization || '—')}</td>
+        <td><span class="type-pill${(m.membershipType || '').includes('Lifetime') ? ' lifetime' : ''}">${(m.membershipType || '').includes('Lifetime') ? 'Lifetime' : 'Temporary'}</span></td>
         <td>${statusBadge(m.approvalStatus === 'pending' ? 'pending_approval' : m.membershipStatus)}</td>
-        <td style="font-size: 13px; color: var(--text-muted);">${m.approvalStatus === 'pending' ? '—' : formatDate(m.membershipEndDate)}</td>
+        <td style="font-size: 13px; color: var(--text-muted);">${m.approvalStatus === 'pending' ? '—' : (m.membershipType || '').includes('Lifetime') ? 'Lifetime' : formatDate(m.membershipEndDate)}</td>
         <td>
           <div class="table-actions">
             <button class="action-btn view" title="View Details" onclick="window.location.href='member-detail.html?id=${m._id}'">👁</button>
@@ -200,55 +214,23 @@
 
   // ---- Modal Functions ----
 
+  const formFields = document.getElementById('memberFormFields');
+
   function openAddModal() {
     editingMemberId = null;
     document.getElementById('modalTitle').textContent = 'Add Member';
-    document.getElementById('memberForm').reset();
-    fillDesignationSelect(document.getElementById('mDesignation'), 'Member');
-
-    // Set default dates
-    const today = new Date();
-    const nextYear = new Date();
-    nextYear.setFullYear(nextYear.getFullYear() + 1);
-    document.getElementById('mStartDate').value = formatDateInput(today);
-    document.getElementById('mEndDate').value = formatDateInput(nextYear);
-
+    MemberForm.render(formFields, 'add');
     document.getElementById('memberModal').classList.add('show');
+    setTimeout(() => MemberForm.focusField(formFields, 'fullName'), 50);
   }
 
   async function openEditModal(id) {
     try {
       const data = await AuthService.apiRequest(`/members/${id}`);
-      const m = data.data;
       editingMemberId = id;
-
       document.getElementById('modalTitle').textContent = 'Edit Member';
-      document.getElementById('mFullName').value = m.fullName || '';
-      document.getElementById('mEmail').value = m.email || '';
-      document.getElementById('mPhone').value = m.phone || '';
-      document.getElementById('mQualification').value = m.qualification || '';
-      document.getElementById('mSpecialization').value = m.specialization || '';
-      fillDesignationSelect(document.getElementById('mDesignation'), m.designation);
-      document.getElementById('mJobTitle').value = m.jobTitle || '';
-      document.getElementById('mPrimaryAssociation').value = m.primaryAssociation || '';
-      document.getElementById('mMmcNumber').value = m.mmcNumber || '';
-      document.getElementById('mLabAttachments').value = m.labAttachments || '';
-      document.getElementById('mHobbies').value = m.hobbies || '';
-      document.getElementById('mSpecialInterests').value = m.specialInterests || '';
-      document.getElementById('mDob').value = m.dob || '';
-      document.getElementById('mGender').value = m.gender || '';
-      // Uploaded screenshots are stored as images, far too large for a text
-      // box (and for the save request); only real links are editable here
-      const payment = document.getElementById('mPaymentScreenshot');
-      const isUploadedImage = /^data:image\//.test(m.paymentScreenshot || '');
-      payment.value = isUploadedImage ? '' : m.paymentScreenshot || '';
-      payment.placeholder = isUploadedImage ? 'Uploaded image (see member page)' : '';
-      document.getElementById('mStartDate').value = formatDateInput(m.membershipStartDate);
-      document.getElementById('mEndDate').value = formatDateInput(m.membershipEndDate);
-      document.getElementById('mStatus').value = m.membershipStatus || 'active';
-      document.getElementById('mAddress').value = m.address || '';
-      document.getElementById('mNotes').value = m.notes || '';
-
+      MemberForm.render(formFields, 'edit');
+      MemberForm.fill(formFields, data.data);
       document.getElementById('memberModal').classList.add('show');
     } catch (error) {
       showToast('Failed to load member: ' + error.message, 'error');
@@ -261,15 +243,10 @@
   }
 
   async function saveMember() {
-    const form = document.getElementById('memberForm');
-    const formData = new FormData(form);
-    const body = {};
-    formData.forEach((val, key) => {
-      if (val) body[key] = val;
-    });
-
-    if (!body.fullName || !body.email || !body.phone) {
-      showToast('Name, email, and phone are required.', 'warning');
+    const { body, error, field } = MemberForm.collect(formFields);
+    if (error) {
+      showToast(error, 'warning');
+      MemberForm.focusField(formFields, field);
       return;
     }
 
@@ -285,11 +262,11 @@
         });
         showToast('Member updated successfully!', 'success');
       } else {
-        await AuthService.apiRequest('/members', {
+        const data = await AuthService.apiRequest('/members', {
           method: 'POST',
           body: JSON.stringify(body),
         });
-        showToast('Member added successfully!', 'success');
+        showToast(data.message || 'Member added.', 'success');
       }
       closeModal();
       loadMembers();

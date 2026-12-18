@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="KDPM Medical Association - Members Management">
-  <title>News - KDPM Admin</title>
+  <meta name="description" content="APMKD admin panel - News">
+  <title>News - APMKD Admin</title>
   <link rel="stylesheet" href="css/styles.css">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚕️</text></svg>">
 </head>
@@ -15,15 +15,15 @@
 
     <!-- Sidebar -->
     <aside class="sidebar" id="sidebar">
-      <div class="sidebar-header" style="cursor: pointer;" onclick="window.location.href='index.html'">
+      <a href="dashboard.html" class="sidebar-header" aria-label="APMKD admin dashboard">
         <div class="sidebar-brand">
-          <div class="brand-icon">⚕️</div>
+          <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg></span>
           <div class="brand-text">
-            <h2>KDPM</h2>
-            <span>Medical Association</span>
+            <h2>APMKD</h2>
+            <span>Admin Panel</span>
           </div>
         </div>
-      </div>
+      </a>
       <nav class="sidebar-nav">
         <div class="nav-label">Main Menu</div>
         <a href="dashboard.html" class="nav-item">
@@ -46,6 +46,10 @@
         <a href="#" class="nav-item" id="navExportCSV">
           <span class="nav-icon">📥</span>
           Export CSV
+        </a>
+        <a href="index.html" class="nav-item" target="_blank" rel="noopener">
+          <span class="nav-icon">🌐</span>
+          View Website ↗
         </a>
       </nav>
       <div class="sidebar-footer">

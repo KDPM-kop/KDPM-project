@@ -9,6 +9,33 @@ const {
 } = require('../services/emailService');
 const router = express.Router();
 
+// Editable text fields and their maximum lengths (admin form)
+const TEXT_FIELDS = {
+  fullName: 200,
+  email: 200,
+  phone: 20,
+  gender: 20,
+  dob: 30,
+  address: 500,
+  qualification: 200,
+  specialization: 200,
+  mmcNumber: 50,
+  jobTitle: 200,
+  primaryAssociation: 300,
+  labAttachments: 500,
+  customRole: 100,
+  specialInterests: 1000,
+  hobbies: 1000,
+  notes: 2000,
+};
+const GENDERS = ['Male', 'Female', 'Other'];
+const MEMBERSHIP_TYPES = ['Lifetime Membership', 'Temporary Membership'];
+const IMAGE_DATA_URL = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
+const MAX_IMAGE_CHARS = 1.5 * 1024 * 1024;
+const SORTABLE = ['createdAt', 'fullName', 'email', 'membershipNumber', 'membershipStatus', 'membershipEndDate', 'designation'];
+
+const escapeRegex = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 // Approved members only (older records have no approvalStatus, so use $ne)
 const NOT_PENDING = { approvalStatus: { $ne: 'pending' } };
 
@@ -116,6 +143,7 @@ router.get('/', async (req, res) => {
       search,
       status,
       specialization,
+      designation,
       page = 1,
       limit = 20,
       sortBy = 'createdAt',
@@ -124,14 +152,19 @@ router.get('/', async (req, res) => {
 
     const query = {};
 
-    // Search by name, email, or specialization
+    // Search by name, email, phone, specialization or membership number
     if (search) {
+      const pattern = { $regex: escapeRegex(String(search).trim()), $options: 'i' };
       query.$or = [
-        { fullName: { $regex: search, $options: 'i' } },
-        { email: { $regex: search, $options: 'i' } },
-        { phone: { $regex: search, $options: 'i' } },
-        { specialization: { $regex: search, $options: 'i' } },
+        { fullName: pattern },
+        { email: pattern },
+        { phone: pattern },
+        { specialization: pattern },
       ];
+      const asNumber = Number(String(search).trim().replace(/^#|^no\.?\s*/i, ''));
+      if (Number.isInteger(asNumber) && asNumber > 0) {
+        query.$or.push({ membershipNumber: asNumber });
+      }
     }
 
     // Filter by status. 'pending_approval' lists website applications awaiting
@@ -147,11 +180,17 @@ router.get('/', async (req, res) => {
 
     // Filter by specialization
     if (specialization) {
-      query.specialization = { $regex: specialization, $options: 'i' };
+      query.specialization = { $regex: escapeRegex(specialization), $options: 'i' };
+    }
+
+    // Filter by designation
+    if (designation && DESIGNATIONS.includes(designation)) {
+      query.designation = designation;
     }
 
     const skip = (parseInt(page) - 1) * parseInt(limit);
-    const sortObj = { [sortBy]: sortOrder === 'asc' ? 1 : -1 };
+    const sortField = SORTABLE.includes(sortBy) ? sortBy : 'createdAt';
+    const sortObj = { [sortField]: sortOrder === 'asc' ? 1 : -1 };
 
     const [members, total] = await Promise.all([
       Member.find(query)
@@ -205,59 +244,111 @@ router.get('/:id', async (req, res) => {
 });
 
 /**
+ * Read and check the member fields sent by the admin form. Add and Edit use
+ * this same function, so both accept exactly the same fields.
+ * Returns { data } with the fields to save, or { status, error }.
+ */
+async function readMemberInput(body, existing = null) {
+  const data = {};
+  const str = (v) => (typeof v === 'string' ? v.trim() : v == null ? '' : String(v).trim());
+
+  for (const [field, max] of Object.entries(TEXT_FIELDS)) {
+    if (body[field] === undefined) continue;
+    const value = str(body[field]);
+    if (value.length > max) {
+      return { status: 400, error: `${field} is too long (max ${max} characters).` };
+    }
+    data[field] = value;
+  }
+
+  // required on add, and can't be blanked on edit
+  for (const [field, label] of [['fullName', 'Full name'], ['email', 'Email'], ['phone', 'Phone']]) {
+    if ((existing ? data[field] === '' : !data[field])) {
+      return { status: 400, error: `${label} is required.` };
+    }
+  }
+  if (data.email) {
+    data.email = data.email.toLowerCase();
+    if (!/^\S+@\S+\.\S+$/.test(data.email)) return { status: 400, error: 'Please enter a valid email.' };
+  }
+
+  if (data.gender && !GENDERS.includes(data.gender) && data.gender !== existing?.gender) {
+    return { status: 400, error: `Gender must be one of: ${GENDERS.join(', ')}.` };
+  }
+
+  if (body.designation !== undefined) {
+    data.designation = str(body.designation) || DEFAULT_DESIGNATION;
+    if (!DESIGNATIONS.includes(data.designation)) {
+      return { status: 400, error: `Designation must be one of: ${DESIGNATIONS.join(', ')}.` };
+    }
+  }
+
+  if (body.membershipType !== undefined) {
+    if (!MEMBERSHIP_TYPES.includes(body.membershipType)) {
+      return { status: 400, error: `Membership type must be one of: ${MEMBERSHIP_TYPES.join(', ')}.` };
+    }
+    data.membershipType = body.membershipType;
+  }
+
+  for (const field of ['membershipStartDate', 'membershipEndDate']) {
+    if (body[field] === undefined || body[field] === '') continue;
+    const d = new Date(body[field]);
+    if (Number.isNaN(d.getTime())) return { status: 400, error: `Invalid ${field}.` };
+    data[field] = d;
+  }
+
+  // Membership number: blank = automatic (add) / unchanged (edit)
+  if (body.membershipNumber !== undefined && body.membershipNumber !== '' && body.membershipNumber !== null) {
+    const n = Number(body.membershipNumber);
+    if (!Number.isInteger(n) || n < 1) {
+      return { status: 400, error: 'Membership number must be a whole number of 1 or more.' };
+    }
+    if (!existing || n !== existing.membershipNumber) {
+      const holder = await Member.findOne({ membershipNumber: n }).select('fullName').lean();
+      if (holder) {
+        return { status: 409, error: `Membership number ${n} already belongs to ${holder.fullName}.` };
+      }
+    }
+    data.membershipNumber = n;
+  }
+
+  // Payment screenshot: a link replaces the current one; anything else is ignored
+  if (body.paymentScreenshot !== undefined) {
+    const link = str(body.paymentScreenshot);
+    if (/^https?:\/\//i.test(link) && link.length <= 2000) data.paymentScreenshot = link;
+  }
+
+  // Profile photo: resized image from the form, or '' to remove
+  if (body.profilePhoto !== undefined) {
+    if (body.profilePhoto === '') {
+      data.profilePhoto = '';
+    } else if (typeof body.profilePhoto !== 'string' || !IMAGE_DATA_URL.test(body.profilePhoto)) {
+      return { status: 400, error: 'Profile photo must be a JPG, PNG or WebP image.' };
+    } else if (body.profilePhoto.length > MAX_IMAGE_CHARS) {
+      return { status: 400, error: 'Profile photo is too large.' };
+    } else {
+      data.profilePhoto = body.profilePhoto;
+    }
+  }
+
+  return { data };
+}
+
+/**
  * POST /api/members
- * Create new member
+ * Add a member (admin). Approved straight away, so they get a membership
+ * number automatically unless one is given.
  */
 router.post('/', async (req, res) => {
   try {
-    const {
-      fullName,
-      email,
-      phone,
-      qualification,
-      specialization,
-      address,
-      membershipStartDate,
-      membershipEndDate,
-      notes,
-    } = req.body;
+    const { data, status, error } = await readMemberInput(req.body || {});
+    if (error) return res.status(status).json({ success: false, message: error });
 
-    if (!fullName || !email || !phone) {
-      return res.status(400).json({
-        success: false,
-        message: 'Name, email and phone are required.',
-      });
-    }
-
-    // Optional profile fields from the Add Member form
-    const extra = {};
-    for (const field of [
-      'jobTitle',
-      'customRole',
-      'primaryAssociation',
-      'mmcNumber',
-      'labAttachments',
-      'hobbies',
-      'specialInterests',
-      'dob',
-      'gender',
-    ]) {
-      if (typeof req.body[field] === 'string') extra[field] = req.body[field].trim();
-    }
-    extra.designation = DESIGNATIONS.includes(req.body.designation)
-      ? req.body.designation
-      : DEFAULT_DESIGNATION;
-    if (/^https?:\/\//i.test(req.body.paymentScreenshot || '')) {
-      extra.paymentScreenshot = req.body.paymentScreenshot.trim();
-    }
-
-    // Check for duplicate email or phone
     const existing = await Member.findOne({
-      $or: [{ email: email.toLowerCase() }, { phone }],
+      $or: [{ email: data.email }, { phone: data.phone }],
     });
-
     if (existing) {
-      const field = existing.email === email.toLowerCase() ? 'email' : 'phone';
+      const field = existing.email === data.email ? 'email' : 'phone';
       return res.status(409).json({
         success: false,
         message: `A member with this ${field} already exists.`,
@@ -265,24 +356,15 @@ router.post('/', async (req, res) => {
     }
 
     const member = new Member({
-      fullName,
-      email,
-      phone,
-      qualification,
-      specialization,
-      address,
-      membershipStartDate: membershipStartDate || new Date(),
-      membershipEndDate,
-      notes,
-      ...extra,
+      ...data,
+      membershipStartDate: data.membershipStartDate || new Date(),
       source: 'manual',
     });
-
     await member.save();
 
     res.status(201).json({
       success: true,
-      message: 'Member created successfully.',
+      message: `Member added${member.membershipNumber ? ` as No. ${member.membershipNumber}` : ''}.`,
       data: member,
     });
   } catch (error) {
@@ -290,132 +372,57 @@ router.post('/', async (req, res) => {
     if (error.code === 11000) {
       return res.status(409).json({
         success: false,
-        message: 'A member with this email or phone already exists.',
+        message: 'A member with this email, phone or membership number already exists.',
       });
     }
-    res.status(500).json({
-      success: false,
-      message: error.message || 'Failed to create member.',
-    });
+    res.status(500).json({ success: false, message: error.message || 'Failed to create member.' });
   }
 });
 
 /**
  * PUT /api/members/:id
- * Update member
+ * Update a member (admin). Accepts the same fields as POST.
  */
 router.put('/:id', async (req, res) => {
   try {
     const member = await Member.findById(req.params.id);
     if (!member) {
-      return res
-        .status(404)
-        .json({ success: false, message: 'Member not found.' });
+      return res.status(404).json({ success: false, message: 'Member not found.' });
     }
 
-    const allowedFields = [
-      'fullName',
-      'email',
-      'phone',
-      'qualification',
-      'specialization',
-      'address',
-      'membershipStartDate',
-      'membershipEndDate',
-      'membershipStatus',
-      'notes',
-      'designation',
-      'primaryAssociation',
-      'mmcNumber',
-      'labAttachments',
-      'hobbies',
-      'specialInterests',
-      'dob',
-      'gender',
-      'paymentScreenshot',
-      'jobTitle',
-      'customRole',
-      'membershipNumber',
-    ];
+    const { data, status, error } = await readMemberInput(req.body || {}, member);
+    if (error) return res.status(status).json({ success: false, message: error });
 
-    if (req.body.designation !== undefined) {
-      if (req.body.designation === '') req.body.designation = DEFAULT_DESIGNATION;
-      if (!DESIGNATIONS.includes(req.body.designation)) {
-        return res.status(400).json({
+    if (data.email || data.phone) {
+      const clash = await Member.findOne({
+        _id: { $ne: member._id },
+        $or: [
+          ...(data.email ? [{ email: data.email }] : []),
+          ...(data.phone ? [{ phone: data.phone }] : []),
+        ],
+      }).select('email');
+      if (clash) {
+        const field = data.email && clash.email === data.email ? 'email' : 'phone';
+        return res.status(409).json({
           success: false,
-          message: `Designation must be one of: ${DESIGNATIONS.join(', ')}.`,
+          message: `Another member already has this ${field}.`,
         });
       }
     }
 
-    // Payment screenshot: the form can only set a link (which replaces the
-    // current screenshot); anything that isn't an http(s) link is ignored
-    if (req.body.paymentScreenshot !== undefined) {
-      const link = String(req.body.paymentScreenshot).trim();
-      if (!/^https?:\/\//i.test(link) || link.length > 2000) {
-        delete req.body.paymentScreenshot;
-      } else {
-        req.body.paymentScreenshot = link;
-      }
-    }
-
-    if (req.body.customRole !== undefined && String(req.body.customRole).length > 100) {
-      return res.status(400).json({
-        success: false,
-        message: 'Custom role is too long (max 100 characters).',
-      });
-    }
-
-    // Membership number: blank keeps the current one; otherwise a positive
-    // whole number that no other member has
-    if (req.body.membershipNumber === '' || req.body.membershipNumber === null) {
-      delete req.body.membershipNumber;
-    } else if (req.body.membershipNumber !== undefined) {
-      const n = Number(req.body.membershipNumber);
-      if (!Number.isInteger(n) || n < 1) {
-        return res.status(400).json({
-          success: false,
-          message: 'Membership number must be a whole number of 1 or more.',
-        });
-      }
-      if (n !== member.membershipNumber) {
-        const holder = await Member.findOne({ membershipNumber: n }).select('fullName').lean();
-        if (holder) {
-          return res.status(409).json({
-            success: false,
-            message: `Membership number ${n} already belongs to ${holder.fullName}.`,
-          });
-        }
-      }
-      req.body.membershipNumber = n;
-    }
-
-
-    allowedFields.forEach((field) => {
-      if (req.body[field] !== undefined) {
-        member[field] = req.body[field];
-      }
-    });
-
+    Object.assign(member, data);
     await member.save();
 
-    res.json({
-      success: true,
-      message: 'Member updated successfully.',
-      data: member,
-    });
+    res.json({ success: true, message: 'Member updated successfully.', data: member });
   } catch (error) {
     console.error('Update member error:', error);
     if (error.code === 11000) {
       return res.status(409).json({
         success: false,
-        message: 'A member with this email or phone already exists.',
+        message: 'A member with this email, phone or membership number already exists.',
       });
     }
-    res.status(500).json({
-      success: false,
-      message: error.message || 'Failed to update member.',
-    });
+    res.status(500).json({ success: false, message: error.message || 'Failed to update member.' });
   }
 });
 

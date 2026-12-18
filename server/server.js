@@ -6,6 +6,7 @@ const connectDB = require('./config/db');
 const { initCronJobs } = require('./services/cronService');
 const { assignMissingMembershipNumbers } = require('./services/membershipNumbers');
 const { normalizeDesignations } = require('./services/designations');
+const Member = require('./models/Member');
 
 // Import routes
 const authRoutes = require('./routes/auth');
@@ -25,6 +26,7 @@ app.use(cors());
 // Sign-up form carries resized images, so it gets a larger body limit
 app.use('/api/public/register', express.json({ limit: '4mb' }));
 app.use('/api/news', express.json({ limit: '4mb' }));
+app.use('/api/members', express.json({ limit: '4mb' })); // profile photos
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
@@ -42,7 +44,7 @@ app.use('/api/news', newsRoutes);
 app.get('/api/health', (req, res) => {
   res.json({
     success: true,
-    message: 'KDPM Server is running',
+    message: 'APMKD server is running',
     timestamp: new Date().toISOString(),
   });
 });
@@ -83,6 +85,17 @@ const startServer = async () => {
       console.error('❌ Designation update failed:', err.message);
     }
 
+    // Lifetime memberships never expire: repair any marked otherwise
+    try {
+      const { modifiedCount } = await Member.updateMany(
+        { membershipType: 'Lifetime Membership', membershipStatus: { $ne: 'active' } },
+        { $set: { membershipStatus: 'active' } }
+      );
+      if (modifiedCount) console.log(`♾️  Re-activated ${modifiedCount} lifetime member(s).`);
+    } catch (err) {
+      console.error('❌ Lifetime status check failed:', err.message);
+    }
+
     // Number any approved members that don't have a membership number yet
     // (on first run this numbers all existing members, oldest first)
     try {
@@ -96,7 +109,7 @@ const startServer = async () => {
     initCronJobs();
 
     app.listen(PORT, () => {
-      console.log(`\n🏥 KDPM Medical Association Server`);
+      console.log(`\n🏥 APMKD Server`);
       console.log(`   ➜ Local:   http://localhost:${PORT}`);
       console.log(`   ➜ API:     http://localhost:${PORT}/api`);
       console.log(`   ➜ Health:  http://localhost:${PORT}/api/health\n`);

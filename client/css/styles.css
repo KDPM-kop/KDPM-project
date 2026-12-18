@@ -1,5 +1,5 @@
 /* ============================================
-   KDPM Medical Association - Design System
+   APMKD - Design System (admin panel; matches the public site)
    Premium Medical-Themed UI
    ============================================ */
 
@@ -9,21 +9,21 @@
 /* ---- CSS Custom Properties ---- */
 :root {
   /* Primary Palette - Medical Teal */
-  --primary-50: #e6f7f7;
-  --primary-100: #b3e8ea;
-  --primary-200: #80d9dd;
-  --primary-300: #4dcad0;
-  --primary-400: #26bec5;
-  --primary-500: #0d7377;
-  --primary-600: #0b6569;
-  --primary-700: #09545a;
-  --primary-800: #07434a;
-  --primary-900: #042e33;
+  --primary-50: #eeedf6;
+  --primary-100: #dcd9ee;
+  --primary-200: #bab3dc;
+  --primary-300: #9187c4;
+  --primary-400: #6a5fa8;
+  --primary-500: #281e5d;
+  --primary-600: #22194f;
+  --primary-700: #1d1546;
+  --primary-800: #17113a;
+  --primary-900: #110c2b;
 
   /* Accent */
-  --accent-500: #14919b;
-  --accent-400: #17a5b0;
-  --accent-300: #31c4cf;
+  --accent-500: #d11275;
+  --accent-400: #e0358c;
+  --accent-300: #ec6aa9;
 
   /* Semantic Colors */
   --success-50: #eafaf1;
@@ -57,21 +57,21 @@
   --gray-900: #212529;
 
   /* Surface Colors */
-  --bg-primary: #f0f4f8;
+  --bg-primary: #f7f8fc;
   --bg-card: #ffffff;
-  --bg-sidebar: #0a2540;
-  --bg-sidebar-hover: #133a5c;
-  --bg-sidebar-active: #14919b;
+  --bg-sidebar: #1b1442;
+  --bg-sidebar-hover: #2a2160;
+  --bg-sidebar-active: #d11275;
 
   /* Text */
   --text-primary: #1a2332;
   --text-secondary: #5a6978;
   --text-muted: #8b95a5;
   --text-white: #ffffff;
-  --text-link: #0d7377;
+  --text-link: #281e5d;
 
   /* Borders */
-  --border-light: #e2e8f0;
+  --border-light: #e5e7ef;
   --border-medium: #cbd5e1;
 
   /* Shadows */
@@ -80,7 +80,7 @@
   --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.05), 0 2px 4px rgba(0, 0, 0, 0.04);
   --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.07), 0 4px 6px rgba(0, 0, 0, 0.04);
   --shadow-xl: 0 20px 25px rgba(0, 0, 0, 0.08), 0 10px 10px rgba(0, 0, 0, 0.04);
-  --shadow-glow: 0 0 20px rgba(13, 115, 119, 0.15);
+  --shadow-glow: 0 0 20px rgba(40, 30, 93, 0.15);
 
   /* Radii */
   --radius-sm: 6px;
@@ -176,7 +176,7 @@ input, select, textarea {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #0a2540 0%, #0d7377 50%, #14919b 100%);
+  background: linear-gradient(150deg, #1b1442 0%, #4a2a7a 60%, #8a1b6e 100%);
   position: relative;
   overflow: hidden;
 }
@@ -217,7 +217,7 @@ input, select, textarea {
   padding: 48px 40px;
   width: 100%;
   max-width: 440px;
-  box-shadow: var(--shadow-xl), 0 0 40px rgba(13, 115, 119, 0.1);
+  box-shadow: var(--shadow-xl), 0 0 40px rgba(40, 30, 93, 0.1);
   position: relative;
   z-index: 1;
   animation: slideUp 0.6s ease-out;
@@ -249,7 +249,7 @@ input, select, textarea {
   justify-content: center;
   margin: 0 auto 16px;
   font-size: 32px;
-  box-shadow: 0 8px 24px rgba(13, 115, 119, 0.25);
+  box-shadow: 0 8px 24px rgba(40, 30, 93, 0.25);
 }
 
 .login-logo h1 {
@@ -294,7 +294,7 @@ input, select, textarea {
   outline: none;
   border-color: var(--primary-500);
   background: white;
-  box-shadow: 0 0 0 4px rgba(13, 115, 119, 0.1);
+  box-shadow: 0 0 0 4px rgba(40, 30, 93, 0.1);
 }
 
 .login-form input::placeholder {
@@ -327,7 +327,7 @@ input, select, textarea {
 
 .login-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(13, 115, 119, 0.35);
+  box-shadow: 0 8px 24px rgba(40, 30, 93, 0.35);
 }
 
 .login-btn:hover::after {
@@ -467,7 +467,7 @@ input, select, textarea {
 .nav-item.active {
   background: var(--bg-sidebar-active);
   color: white;
-  box-shadow: 0 4px 12px rgba(20, 145, 155, 0.3);
+  box-shadow: 0 4px 12px rgba(209, 18, 117, 0.3);
 }
 
 .nav-item .nav-icon {
@@ -733,7 +733,7 @@ input, select, textarea {
 .search-box input:focus {
   outline: none;
   border-color: var(--primary-500);
-  box-shadow: 0 0 0 4px rgba(13, 115, 119, 0.08);
+  box-shadow: 0 0 0 4px rgba(40, 30, 93, 0.08);
 }
 
 .search-box .search-icon {
@@ -790,7 +790,7 @@ input, select, textarea {
 
 .btn-primary:hover {
   transform: translateY(-1px);
-  box-shadow: 0 6px 20px rgba(13, 115, 119, 0.3);
+  box-shadow: 0 6px 20px rgba(40, 30, 93, 0.3);
 }
 
 .btn-success {
@@ -1125,7 +1125,7 @@ input, select, textarea {
   outline: none;
   border-color: var(--primary-500);
   background: white;
-  box-shadow: 0 0 0 4px rgba(13, 115, 119, 0.08);
+  box-shadow: 0 0 0 4px rgba(40, 30, 93, 0.08);
 }
 
 textarea.form-control {
@@ -1686,4 +1686,203 @@ textarea.form-control {
 .member-info-cell .member-role-line.custom {
   color: var(--accent-500);
   font-weight: 500;
+}
+
+/* =======================
+   APMKD BRAND (admin panel)
+   Buttons, sidebar and logo match the public site.
+   ======================= */
+.btn-primary {
+  background: var(--accent-500);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: #b20f63;
+  box-shadow: 0 6px 18px rgba(209, 18, 117, 0.3);
+}
+
+.btn-outline {
+  border: 1.5px solid var(--primary-500);
+  color: var(--primary-500);
+}
+
+.btn-outline:hover {
+  background: var(--primary-500);
+  color: #fff;
+}
+
+.login-btn {
+  background: var(--accent-500);
+}
+
+.login-btn:hover {
+  background: #b20f63;
+  box-shadow: 0 8px 24px rgba(209, 18, 117, 0.35);
+}
+
+/* logo mark: same as the public site's navbar */
+.brand-mark {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #4a2a7a 0%, var(--accent-500) 100%);
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(209, 18, 117, 0.3);
+}
+
+.brand-mark svg {
+  width: 20px;
+  height: 20px;
+}
+
+.login-logo .brand-mark {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 16px;
+  border-radius: 18px;
+}
+
+.login-logo .brand-mark svg {
+  width: 32px;
+  height: 32px;
+}
+
+.login-logo h1 {
+  color: var(--primary-500);
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.login-back {
+  display: block;
+  margin-top: 20px;
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.login-back:hover {
+  color: var(--accent-500);
+}
+
+.sidebar {
+  background:
+    radial-gradient(circle at 100% 0%, rgba(209, 18, 117, 0.18) 0%, transparent 40%),
+    var(--bg-sidebar);
+}
+
+.nav-item.active {
+  box-shadow: 0 6px 16px rgba(209, 18, 117, 0.3);
+}
+
+.page-title {
+  color: var(--primary-500);
+}
+
+.card-title {
+  color: var(--primary-500);
+}
+
+.stat-card.total::before {
+  background: linear-gradient(90deg, var(--primary-500), var(--accent-500));
+}
+
+.form-control:focus {
+  border-color: var(--primary-500);
+}
+
+/* Shared member form sections */
+.form-section {
+  margin: 0 0 22px;
+  padding: 0;
+  border: none;
+}
+
+.form-section + .form-section {
+  padding-top: 20px;
+  border-top: 1px solid var(--border-light);
+}
+
+.form-section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding: 0;
+  color: var(--primary-500);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.modal.modal-wide {
+  max-width: 860px;
+}
+
+.photo-field {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.photo-field-preview {
+  width: 72px;
+  height: 72px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--primary-50) center / cover no-repeat;
+  border: 2px solid var(--border-light);
+  font-size: 28px;
+}
+
+.photo-field-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.photo-field-actions label {
+  cursor: pointer;
+}
+
+.detail-section {
+  margin-bottom: 24px;
+}
+
+.info-item.full {
+  grid-column: 1 / -1;
+}
+
+.uploaded-photo {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid var(--primary-50);
+}
+
+.sidebar-header {
+  display: block;
+  text-decoration: none;
+}
+
+.type-pill {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  background: var(--gray-100);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.type-pill.lifetime {
+  background: #fdf0f6;
+  color: #b20f63;
 }

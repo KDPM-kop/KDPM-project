@@ -3,18 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="KDPM Medical Association - Admin Login Portal">
-  <title>KDPM Admin Login</title>
+  <meta name="description" content="APMKD admin panel login">
+  <title>Admin Login - APMKD</title>
   <link rel="stylesheet" href="css/styles.css">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚕️</text></svg>">
 </head>
 <body>
   <div class="login-page" id="loginPage">
     <div class="login-container">
-      <div class="login-logo" style="cursor: pointer;" onclick="window.location.href='index.html'">
-        <div class="logo-icon">⚕️</div>
-        <h1>KDPM Medical Association</h1>
-        <p>Member Management System</p>
+      <div class="login-logo">
+        <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg></span>
+        <h1>APMKD</h1>
+        <p>Admin Panel · Association of Pathologists &amp; Microbiologists Kolhapur District</p>
       </div>
 
       <div class="login-error" id="loginError"></div>
@@ -26,7 +26,7 @@
             type="email" 
             id="email" 
             name="email" 
-            placeholder="admin@kdpm.org" 
+            placeholder="Admin email" 
             required 
             autocomplete="email"
           >
@@ -46,6 +46,7 @@
           Sign In
         </button>
       </form>
+      <a href="index.html" class="login-back">← Back to website</a>
     </div>
   </div>
 

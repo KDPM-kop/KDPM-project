@@ -225,13 +225,6 @@ const DESIGNATIONS = [
   'Member',
 ];
 
-/** Fill a <select> with the designations and select `current`. */
-function fillDesignationSelect(select, current) {
-  select.innerHTML = DESIGNATIONS.map(
-    (d) => `<option value="${d}">${d === 'Member' ? 'Member (no designation)' : d}</option>`
-  ).join('');
-  select.value = DESIGNATIONS.includes(current) ? current : 'Member';
-}
 
 // ---- Status badge helper ----
 function statusBadge(status) {

@@ -64,17 +64,8 @@
 
   // Uploaded images are stored as data URLs; older records hold Drive links
   const isImageData = (v) => /^data:image\/(jpeg|png|webp);base64,/.test(v || '');
-  const isHttpUrl = (v) => /^https?:\/\//i.test(v || '');
 
-  function renderPaymentScreenshot(value) {
-    if (isImageData(value)) {
-      return `<img class="uploaded-image" src="${value}" alt="Payment screenshot">`;
-    }
-    if (isHttpUrl(value)) {
-      return `<a href="${escapeHTML(value)}" target="_blank" rel="noopener noreferrer">View Screenshot</a>`;
-    }
-    return escapeHTML(value);
-  }
+
 
   function renderMember(m) {
     const isPending = m.approvalStatus === 'pending';
@@ -119,199 +110,73 @@
       document.getElementById('deleteMemberBtn').addEventListener('click', deleteMember);
     }
 
-    // Personal info
-    document.getElementById('personalInfo').innerHTML = `
-      <div class="info-item">
-        <div class="info-label">Full Name</div>
-        <div class="info-value">${escapeHTML(m.fullName)}</div>
-      </div>
-      <div class="info-item">
-        <div class="info-label">Email</div>
-        <div class="info-value">${escapeHTML(m.email)}</div>
-      </div>
-      <div class="info-item">
-        <div class="info-label">Phone</div>
-        <div class="info-value">${escapeHTML(m.phone)}</div>
-      </div>
-      <div class="info-item">
-        <div class="info-label">Qualification</div>
-        <div class="info-value">${escapeHTML(m.qualification || '—')}</div>
-      </div>
-      <div class="info-item">
-        <div class="info-label">Specialization</div>
-        <div class="info-value">${escapeHTML(m.specialization || '—')}</div>
-      </div>
-      <div class="info-item">
-        <div class="info-label">Designation</div>
-        <div class="info-value">${escapeHTML(m.designation || 'Member')}</div>
-      </div>
-      <div class="info-item">
-        <div class="info-label">Position at Workplace</div>
-        <div class="info-value">${escapeHTML(m.jobTitle || '—')}</div>
-      </div>
-      <div class="info-item">
-        <div class="info-label">Primary Association</div>
-        <div class="info-value">${escapeHTML(m.primaryAssociation || '—')}</div>
-      </div>
-      <div class="info-item">
-        <div class="info-label">MMC No</div>
-        <div class="info-value">${escapeHTML(m.mmcNumber || '—')}</div>
-      </div>
-      <div class="info-item">
-        <div class="info-label">Date of Birth</div>
-        <div class="info-value">${escapeHTML(m.dob || '—')}</div>
-      </div>
-      <div class="info-item">
-        <div class="info-label">Gender</div>
-        <div class="info-value">${escapeHTML(m.gender || '—')}</div>
-      </div>
-      <div class="info-item" style="grid-column: 1 / -1;">
-        <div class="info-label">Address</div>
-        <div class="info-value">${escapeHTML(m.address || '—')}</div>
-      </div>
-      <div class="info-item">
-        <div class="info-label">Lab Attachments</div>
-        <div class="info-value">${escapeHTML(m.labAttachments || '—')}</div>
-      </div>
-      <div class="info-item">
-        <div class="info-label">Hobbies</div>
-        <div class="info-value">${escapeHTML(m.hobbies || '—')}</div>
-      </div>
-      <div class="info-item" style="grid-column: 1 / -1;">
-        <div class="info-label">Special Interests</div>
-        <div class="info-value">${escapeHTML(m.specialInterests || '—')}</div>
-      </div>
-      ${m.paymentScreenshot ? `
-      <div class="info-item" style="grid-column: 1 / -1;">
-        <div class="info-label">Payment Screenshot</div>
-        <div class="info-value">${renderPaymentScreenshot(m.paymentScreenshot)}</div>
-      </div>` : ''}
-    `;
-
-    // Membership info
+    // Details: same sections and fields as the edit form
     const daysRemaining = Math.ceil(
       (new Date(m.membershipEndDate) - new Date()) / (1000 * 60 * 60 * 24)
     );
-    const daysText =
-      daysRemaining > 0
+    const isLifetime = m.membershipType === 'Lifetime Membership';
+    const daysText = isLifetime
+      ? 'Lifetime — never expires'
+      : !m.membershipEndDate
+      ? '—'
+      : daysRemaining > 0
         ? `${daysRemaining} days remaining`
         : `Expired ${Math.abs(daysRemaining)} days ago`;
+    const daysColor = isLifetime || daysRemaining > 30 ? 'var(--success-500)' : daysRemaining > 0 ? 'var(--warning-500)' : 'var(--danger-500)';
 
-    document.getElementById('membershipInfo').innerHTML = `
-      <div class="info-item">
-        <div class="info-label">Status</div>
-        <div class="info-value">${badge}</div>
-      </div>
-      <div class="info-item">
-        <div class="info-label">Membership No</div>
-        <div class="info-value">${m.membershipNumber ? m.membershipNumber : (isPending ? 'Given on approval' : '—')}</div>
-      </div>
-      <div class="info-item">
-        <div class="info-label">Custom Role</div>
-        <div class="info-value">${escapeHTML(m.customRole || '—')}</div>
-      </div>
-      <div class="info-item">
-        <div class="info-label">Membership Type</div>
-        <div class="info-value">${escapeHTML(m.membershipType || '—')}</div>
-      </div>
-      <div class="info-item">
-        <div class="info-label">Start Date</div>
-        <div class="info-value">${formatDate(m.membershipStartDate)}</div>
-      </div>
-      <div class="info-item">
-        <div class="info-label">End Date</div>
-        <div class="info-value">${formatDate(m.membershipEndDate)}</div>
-      </div>
-      <div class="info-item">
-        <div class="info-label">Days Remaining</div>
-        <div class="info-value" style="color: ${daysRemaining > 30 ? 'var(--success-500)' : daysRemaining > 0 ? 'var(--warning-500)' : 'var(--danger-500)'};">
-          ${daysText}
-        </div>
-      </div>
-      <div class="info-item">
-        <div class="info-label">Source</div>
-        <div class="info-value">${{ google_sheet: '📋 Google Sheet', website: '🌐 Website Sign-up' }[m.source] || '✍️ Manual Entry'}</div>
-      </div>
-      <div class="info-item">
-        <div class="info-label">Last Reminder Sent</div>
-        <div class="info-value">${m.lastReminderSent ? formatDate(m.lastReminderSent) : '— Never'}</div>
-      </div>
-      ${m.notes ? `
-      <div class="info-item" style="grid-column: 1 / -1;">
-        <div class="info-label">Notes</div>
-        <div class="info-value">${escapeHTML(m.notes)}</div>
-      </div>` : ''}
-    `;
+    document.getElementById('memberDetails').innerHTML = MemberForm.renderDetails(m, {
+      'Association & Membership': [
+        ['Status', badge],
+        ['Days Remaining', `<span style="color: ${daysColor};">${escapeHTML(daysText)}</span>`],
+        ['Source', { google_sheet: '📋 Google Sheet', website: '🌐 Website Sign-up' }[m.source] || '✍️ Added by admin'],
+        ['Last Reminder Sent', m.lastReminderSent ? formatDate(m.lastReminderSent) : '— Never'],
+      ],
+    });
 
-    // Populate edit form
-    populateEditForm(m);
+    MemberForm.fill(document.getElementById('editFormFields'), m);
   }
 
-  function populateEditForm(m) {
-    document.getElementById('eFullName').value = m.fullName || '';
-    document.getElementById('eEmail').value = m.email || '';
-    document.getElementById('ePhone').value = m.phone || '';
-    document.getElementById('eQualification').value = m.qualification || '';
-    document.getElementById('eSpecialization').value = m.specialization || '';
-    fillDesignationSelect(document.getElementById('eDesignation'), m.designation);
-    document.getElementById('eJobTitle').value = m.jobTitle || '';
-    document.getElementById('ePrimaryAssociation').value = m.primaryAssociation || '';
-    document.getElementById('eMmcNumber').value = m.mmcNumber || '';
-    document.getElementById('eLabAttachments').value = m.labAttachments || '';
-    document.getElementById('eHobbies').value = m.hobbies || '';
-    document.getElementById('eSpecialInterests').value = m.specialInterests || '';
-    document.getElementById('eDob').value = m.dob || '';
-    document.getElementById('eGender').value = m.gender || '';
-    // Uploaded images are too large for a text box; only show links here
-    const payment = document.getElementById('ePaymentScreenshot');
-    payment.value = isImageData(m.paymentScreenshot) ? '' : m.paymentScreenshot || '';
-    payment.placeholder = isImageData(m.paymentScreenshot) ? 'Uploaded image (shown above)' : '';
-    document.getElementById('eStatus').value = m.membershipStatus || 'active';
-    document.getElementById('eStartDate').value = formatDateInput(m.membershipStartDate);
-    document.getElementById('eEndDate').value = formatDateInput(m.membershipEndDate);
-    document.getElementById('eAddress').value = m.address || '';
-    document.getElementById('eNotes').value = m.notes || '';
-    document.getElementById('eMembershipNumber').value = m.membershipNumber || '';
-    document.getElementById('eCustomRole').value = m.customRole || '';
-  }
+  const editSection = document.getElementById('editSection');
+  const editFields = document.getElementById('editFormFields');
+  MemberForm.render(editFields, 'edit');
 
   function toggleEdit() {
-    const editSection = document.getElementById('editSection');
-    const isVisible = editSection.style.display !== 'none';
-    editSection.style.display = isVisible ? 'none' : 'block';
-    if (!isVisible) {
+    editSection.hidden = !editSection.hidden;
+    if (!editSection.hidden) {
       editSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   }
 
-  // Cancel edit
+  // Cancel edit: hide and reset to the saved values
   document.getElementById('cancelEditBtn').addEventListener('click', () => {
-    document.getElementById('editSection').style.display = 'none';
-    if (memberData) populateEditForm(memberData);
+    editSection.hidden = true;
+    if (memberData) MemberForm.fill(editFields, memberData);
   });
 
   // Save edit
   document.getElementById('editForm').addEventListener('submit', async (e) => {
     e.preventDefault();
+    const { body, error, field } = MemberForm.collect(editFields);
+    if (error) {
+      showToast(error, 'warning');
+      MemberForm.focusField(editFields, field);
+      return;
+    }
 
-    const formData = new FormData(e.target);
-    const body = {};
-    formData.forEach((val, key) => {
-      if (val !== undefined) body[key] = val;
-    });
-    // Never send an empty link over an uploaded image
-    if (!body.paymentScreenshot) delete body.paymentScreenshot;
-
+    const btn = document.getElementById('saveEditBtn');
+    btn.disabled = true;
     try {
       await AuthService.apiRequest(`/members/${memberId}`, {
         method: 'PUT',
         body: JSON.stringify(body),
       });
       showToast('Member updated successfully!', 'success');
-      document.getElementById('editSection').style.display = 'none';
+      editSection.hidden = true;
       loadMember(); // Reload data
     } catch (error) {
       showToast('Update failed: ' + error.message, 'error');
+    } finally {
+      btn.disabled = false;
     }
   });
 

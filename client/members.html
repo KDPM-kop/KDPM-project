@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="KDPM Medical Association - Members Management">
-  <title>Members - KDPM Admin</title>
+  <meta name="description" content="APMKD admin panel - Members">
+  <title>Members - APMKD Admin</title>
   <link rel="stylesheet" href="css/styles.css">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚕️</text></svg>">
 </head>
@@ -15,15 +15,15 @@
 
     <!-- Sidebar -->
     <aside class="sidebar" id="sidebar">
-      <div class="sidebar-header" style="cursor: pointer;" onclick="window.location.href='index.html'">
+      <a href="dashboard.html" class="sidebar-header" aria-label="APMKD admin dashboard">
         <div class="sidebar-brand">
-          <div class="brand-icon">⚕️</div>
+          <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg></span>
           <div class="brand-text">
-            <h2>KDPM</h2>
-            <span>Medical Association</span>
+            <h2>APMKD</h2>
+            <span>Admin Panel</span>
           </div>
         </div>
-      </div>
+      </a>
       <nav class="sidebar-nav">
         <div class="nav-label">Main Menu</div>
         <a href="dashboard.html" class="nav-item">
@@ -46,6 +46,10 @@
         <a href="#" class="nav-item" id="navExportCSV">
           <span class="nav-icon">📥</span>
           Export CSV
+        </a>
+        <a href="index.html" class="nav-item" target="_blank" rel="noopener">
+          <span class="nav-icon">🌐</span>
+          View Website ↗
         </a>
       </nav>
       <div class="sidebar-footer">
@@ -84,7 +88,7 @@
               <input 
                 type="text" 
                 id="searchInput" 
-                placeholder="Search by name, email, phone..."
+                placeholder="Search by name, email, phone, No..."
               >
             </div>
             <select class="filter-select" id="statusFilter">
@@ -93,6 +97,9 @@
               <option value="expired">Expired</option>
               <option value="pending_renewal">Pending Renewal</option>
               <option value="pending_approval">Awaiting Approval</option>
+            </select>
+            <select class="filter-select" id="designationFilter" aria-label="Filter by designation">
+              <option value="">All Designations</option>
             </select>
           </div>
           <div class="toolbar-right">
@@ -112,7 +119,7 @@
                   <th data-sort="fullName">Name ↕</th>
                   <th data-sort="email">Email ↕</th>
                   <th data-sort="phone">Phone</th>
-                  <th data-sort="specialization">Specialization</th>
+                  <th>Type</th>
                   <th data-sort="membershipStatus">Status ↕</th>
                   <th data-sort="membershipEndDate">Expiry ↕</th>
                   <th>Actions</th>
@@ -138,99 +145,15 @@
 
   <!-- Add/Edit Member Modal -->
   <div class="modal-overlay" id="memberModal">
-    <div class="modal">
+    <div class="modal modal-wide">
       <div class="modal-header">
         <h2 class="modal-title" id="modalTitle">Add Member</h2>
         <button class="modal-close" id="modalClose">✕</button>
       </div>
       <div class="modal-body">
-        <form id="memberForm">
-          <div class="form-grid">
-            <div class="form-group">
-              <label class="form-label" for="mFullName">Full Name *</label>
-              <input type="text" class="form-control" id="mFullName" name="fullName" required>
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="mEmail">Email *</label>
-              <input type="email" class="form-control" id="mEmail" name="email" required>
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="mPhone">Phone *</label>
-              <input type="tel" class="form-control" id="mPhone" name="phone" required>
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="mQualification">Qualification</label>
-              <input type="text" class="form-control" id="mQualification" name="qualification" placeholder="e.g., MBBS, MD">
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="mSpecialization">Specialization</label>
-              <input type="text" class="form-control" id="mSpecialization" name="specialization" placeholder="e.g., Cardiology">
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="mDesignation">Designation</label>
-              <select class="form-control" id="mDesignation" name="designation"></select>
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="mJobTitle">Position at Workplace</label>
-              <input type="text" class="form-control" id="mJobTitle" name="jobTitle" placeholder="e.g. Consultant Pathologist">
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="mPrimaryAssociation">Primary Association</label>
-              <input type="text" class="form-control" id="mPrimaryAssociation" name="primaryAssociation" placeholder="e.g., Gov Hospital / Private Lab">
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="mMmcNumber">MMC No</label>
-              <input type="text" class="form-control" id="mMmcNumber" name="mmcNumber">
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="mLabAttachments">Lab Attachments</label>
-              <input type="text" class="form-control" id="mLabAttachments" name="labAttachments">
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="mHobbies">Hobbies</label>
-              <input type="text" class="form-control" id="mHobbies" name="hobbies">
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="mSpecialInterests">Special Interests</label>
-              <input type="text" class="form-control" id="mSpecialInterests" name="specialInterests">
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="mDob">Date of Birth</label>
-              <input type="text" class="form-control" id="mDob" name="dob">
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="mGender">Gender</label>
-              <input type="text" class="form-control" id="mGender" name="gender">
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="mPaymentScreenshot">Payment Screenshot Link</label>
-              <input type="text" class="form-control" id="mPaymentScreenshot" name="paymentScreenshot">
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="mStartDate">Membership Start</label>
-              <input type="date" class="form-control" id="mStartDate" name="membershipStartDate">
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="mEndDate">Membership End</label>
-              <input type="date" class="form-control" id="mEndDate" name="membershipEndDate">
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="mStatus">Status</label>
-              <select class="form-control" id="mStatus" name="membershipStatus">
-                <option value="active">Active</option>
-                <option value="expired">Expired</option>
-                <option value="pending_renewal">Pending Renewal</option>
-              </select>
-            </div>
-            <div class="form-group full-width">
-              <label class="form-label" for="mAddress">Address</label>
-              <textarea class="form-control" id="mAddress" name="address" rows="2"></textarea>
-            </div>
-            <div class="form-group full-width">
-              <label class="form-label" for="mNotes">Notes</label>
-              <textarea class="form-control" id="mNotes" name="notes" rows="2"></textarea>
-            </div>
-          </div>
+        <form id="memberForm" novalidate>
+          <!-- Fields come from js/member-form.js (same form as the member page) -->
+          <div id="memberFormFields"></div>
         </form>
       </div>
       <div class="modal-footer">
@@ -265,6 +188,7 @@
   <div class="toast-container" id="toastContainer"></div>
 
   <script src="js/auth.js"></script>
+  <script src="js/member-form.js"></script>
   <script src="js/members.js"></script>
 </body>
 </html>

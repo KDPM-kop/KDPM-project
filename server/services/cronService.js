@@ -25,6 +25,7 @@ const initCronJobs = () => {
       // 1. Find members expiring in the next 30 days (send reminders every 7 days)
       const expiringMembers = await Member.find({
         approvalStatus: { $ne: 'pending' },
+        membershipType: { $ne: 'Lifetime Membership' }, // never expire
         membershipStatus: { $in: ['active', 'pending_renewal'] },
         membershipEndDate: {
           $gte: now,
@@ -62,6 +63,7 @@ const initCronJobs = () => {
       // 2. Find members whose membership has expired
       const expiredMembers = await Member.find({
         approvalStatus: { $ne: 'pending' },
+        membershipType: { $ne: 'Lifetime Membership' }, // never expire
         membershipStatus: { $in: ['active', 'pending_renewal'] },
         membershipEndDate: { $lt: now },
       });

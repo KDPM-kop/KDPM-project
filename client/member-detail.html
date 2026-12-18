@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="KDPM Medical Association - Member Details">
-  <title>Member Details - KDPM Admin</title>
+  <meta name="description" content="APMKD admin panel - Member Details">
+  <title>Member Details - APMKD Admin</title>
   <link rel="stylesheet" href="css/styles.css">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚕️</text></svg>">
 </head>
@@ -14,15 +14,15 @@
 
     <!-- Sidebar -->
     <aside class="sidebar" id="sidebar">
-      <div class="sidebar-header" style="cursor: pointer;" onclick="window.location.href='index.html'">
+      <a href="dashboard.html" class="sidebar-header" aria-label="APMKD admin dashboard">
         <div class="sidebar-brand">
-          <div class="brand-icon">⚕️</div>
+          <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg></span>
           <div class="brand-text">
-            <h2>KDPM</h2>
-            <span>Medical Association</span>
+            <h2>APMKD</h2>
+            <span>Admin Panel</span>
           </div>
         </div>
-      </div>
+      </a>
       <nav class="sidebar-nav">
         <div class="nav-label">Main Menu</div>
         <a href="dashboard.html" class="nav-item">
@@ -45,6 +45,10 @@
         <a href="#" class="nav-item" id="navExportCSV">
           <span class="nav-icon">📥</span>
           Export CSV
+        </a>
+        <a href="index.html" class="nav-item" target="_blank" rel="noopener">
+          <span class="nav-icon">🌐</span>
+          View Website ↗
         </a>
       </nav>
       <div class="sidebar-footer">
@@ -75,135 +79,21 @@
           <div class="spinner"></div>
         </div>
 
-        <!-- Member Info -->
-        <div class="card" style="margin-bottom: 24px;">
-          <div class="card-header">
-            <h3 class="card-title">📋 Personal Information</h3>
-          </div>
-          <div class="card-body">
-            <div class="info-grid" id="personalInfo">
-              <div class="spinner"></div>
-            </div>
-          </div>
+        <!-- Member details (built from js/member-form.js, same fields as the form) -->
+        <div id="memberDetails">
+          <div class="spinner"></div>
         </div>
 
-        <!-- Membership Info -->
-        <div class="card" style="margin-bottom: 24px;">
-          <div class="card-header">
-            <h3 class="card-title">🏥 Membership Information</h3>
-          </div>
-          <div class="card-body">
-            <div class="info-grid" id="membershipInfo">
-              <div class="spinner"></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Edit Form -->
-        <div class="card" id="editSection" style="display: none;">
+        <!-- Edit Form (same shared form as "Add Member") -->
+        <div class="card" id="editSection" hidden>
           <div class="card-header">
             <h3 class="card-title">✏️ Edit Member</h3>
           </div>
           <div class="card-body">
-            <form id="editForm">
-              <div class="form-grid">
-                <div class="form-group">
-                  <label class="form-label" for="eFullName">Full Name *</label>
-                  <input type="text" class="form-control" id="eFullName" name="fullName" required>
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="eEmail">Email *</label>
-                  <input type="email" class="form-control" id="eEmail" name="email" required>
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="ePhone">Phone *</label>
-                  <input type="tel" class="form-control" id="ePhone" name="phone" required>
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="eQualification">Qualification</label>
-                  <input type="text" class="form-control" id="eQualification" name="qualification">
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="eSpecialization">Specialization</label>
-                  <input type="text" class="form-control" id="eSpecialization" name="specialization">
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="eDesignation">Designation</label>
-                  <select class="form-control" id="eDesignation" name="designation"></select>
-                  <small class="form-hint">Position in the association; sets the order on the Members page.</small>
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="eJobTitle">Position at Workplace</label>
-                  <input type="text" class="form-control" id="eJobTitle" name="jobTitle" placeholder="e.g. Consultant Pathologist">
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="ePrimaryAssociation">Primary Association</label>
-                  <input type="text" class="form-control" id="ePrimaryAssociation" name="primaryAssociation" placeholder="e.g., Gov Hospital / Private Lab">
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="eMmcNumber">MMC No</label>
-                  <input type="text" class="form-control" id="eMmcNumber" name="mmcNumber">
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="eLabAttachments">Lab Attachments</label>
-                  <input type="text" class="form-control" id="eLabAttachments" name="labAttachments">
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="eHobbies">Hobbies</label>
-                  <input type="text" class="form-control" id="eHobbies" name="hobbies">
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="eSpecialInterests">Special Interests</label>
-                  <input type="text" class="form-control" id="eSpecialInterests" name="specialInterests">
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="eDob">Date of Birth</label>
-                  <input type="text" class="form-control" id="eDob" name="dob">
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="eGender">Gender</label>
-                  <input type="text" class="form-control" id="eGender" name="gender">
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="ePaymentScreenshot">Payment Screenshot Link</label>
-                  <input type="text" class="form-control" id="ePaymentScreenshot" name="paymentScreenshot">
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="eMembershipNumber">Membership No</label>
-                  <input type="number" class="form-control" id="eMembershipNumber" name="membershipNumber" min="1" step="1">
-                  <small class="form-hint">Given automatically on approval. Change only to correct it.</small>
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="eCustomRole">Custom Role</label>
-                  <input type="text" class="form-control" id="eCustomRole" name="customRole" maxlength="100" placeholder="e.g. CME Coordinator 2026">
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="eStatus">Status</label>
-                  <select class="form-control" id="eStatus" name="membershipStatus">
-                    <option value="active">Active</option>
-                    <option value="expired">Expired</option>
-                    <option value="pending_renewal">Pending Renewal</option>
-                  </select>
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="eStartDate">Membership Start</label>
-                  <input type="date" class="form-control" id="eStartDate" name="membershipStartDate">
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="eEndDate">Membership End</label>
-                  <input type="date" class="form-control" id="eEndDate" name="membershipEndDate">
-                </div>
-                <div class="form-group full-width">
-                  <label class="form-label" for="eAddress">Address</label>
-                  <textarea class="form-control" id="eAddress" name="address" rows="2"></textarea>
-                </div>
-                <div class="form-group full-width">
-                  <label class="form-label" for="eNotes">Notes</label>
-                  <textarea class="form-control" id="eNotes" name="notes" rows="2"></textarea>
-                </div>
-              </div>
+            <form id="editForm" novalidate>
+              <div id="editFormFields"></div>
               <div class="form-actions">
-                <button type="submit" class="btn btn-primary">💾 Save Changes</button>
+                <button type="submit" class="btn btn-primary" id="saveEditBtn">💾 Save Changes</button>
                 <button type="button" class="btn btn-outline" id="cancelEditBtn">Cancel</button>
               </div>
             </form>
@@ -217,6 +107,7 @@
   <div class="toast-container" id="toastContainer"></div>
 
   <script src="js/auth.js"></script>
+  <script src="js/member-form.js"></script>
   <script src="js/member-detail.js"></script>
 </body>
 </html>

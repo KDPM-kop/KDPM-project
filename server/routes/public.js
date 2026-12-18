@@ -13,7 +13,8 @@ const router = express.Router();
 router.get('/members', async (req, res) => {
   try {
     const members = await Member.find({
-      membershipStatus: 'active',
+      // members in their renewal window are still members
+      membershipStatus: { $in: ['active', 'pending_renewal'] },
       approvalStatus: { $ne: 'pending' },
     })
       .select('fullName membershipNumber customRole designation jobTitle qualification specialization address membershipType notes profilePhoto profilePicLink primaryAssociation mmcNumber labAttachments hobbies specialInterests gender')

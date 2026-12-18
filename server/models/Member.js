@@ -165,6 +165,11 @@ memberSchema.pre('save', async function () {
 
 // Pre-save hook to auto-update membership status
 memberSchema.pre('save', function (next) {
+  // Lifetime memberships never expire
+  if (this.membershipType === 'Lifetime Membership') {
+    this.membershipStatus = 'active';
+    return next();
+  }
   const now = new Date();
   if (this.membershipEndDate) {
     const endDate = new Date(this.membershipEndDate);
