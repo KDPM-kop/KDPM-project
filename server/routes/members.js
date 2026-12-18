@@ -2,8 +2,7 @@ const express = require('express');
 const Member = require('../models/Member');
 const authMiddleware = require('../middleware/auth');
 const { exportToCSV } = require('../utils/csvExport');
-const { RANKS } = require('../config/ranks');
-const { ROLES } = require('../config/roles');
+const { DESIGNATIONS, DEFAULT_DESIGNATION } = require('../config/designations');
 const {
   sendManualReminder,
   sendApprovalEmail,
@@ -74,19 +73,11 @@ router.get('/stats', async (req, res) => {
 });
 
 /**
- * GET /api/members/ranks
- * Configured ranks, highest priority first (for the admin rank picker)
+ * GET /api/members/designations
+ * Designations in order, highest first (for the admin designation picker)
  */
-router.get('/ranks', (req, res) => {
-  res.json({ success: true, data: RANKS });
-});
-
-/**
- * GET /api/members/roles
- * Configured roles (for the admin role picker)
- */
-router.get('/roles', (req, res) => {
-  res.json({ success: true, data: ROLES });
+router.get('/designations', (req, res) => {
+  res.json({ success: true, data: DESIGNATIONS });
 });
 
 /**
@@ -241,7 +232,8 @@ router.post('/', async (req, res) => {
     // Optional profile fields from the Add Member form
     const extra = {};
     for (const field of [
-      'designation',
+      'jobTitle',
+      'customRole',
       'primaryAssociation',
       'mmcNumber',
       'labAttachments',
@@ -252,6 +244,9 @@ router.post('/', async (req, res) => {
     ]) {
       if (typeof req.body[field] === 'string') extra[field] = req.body[field].trim();
     }
+    extra.designation = DESIGNATIONS.includes(req.body.designation)
+      ? req.body.designation
+      : DEFAULT_DESIGNATION;
     if (/^https?:\/\//i.test(req.body.paymentScreenshot || '')) {
       extra.paymentScreenshot = req.body.paymentScreenshot.trim();
     }
@@ -338,21 +333,19 @@ router.put('/:id', async (req, res) => {
       'dob',
       'gender',
       'paymentScreenshot',
-      'rank',
-      'role',
+      'jobTitle',
       'customRole',
       'membershipNumber',
     ];
 
-    if (
-      req.body.role !== undefined &&
-      req.body.role !== member.role && // keep a role that was later removed from the list
-      !ROLES.includes(req.body.role)
-    ) {
-      return res.status(400).json({
-        success: false,
-        message: 'Unknown role. Roles are set in server/config/roles.js.',
-      });
+    if (req.body.designation !== undefined) {
+      if (req.body.designation === '') req.body.designation = DEFAULT_DESIGNATION;
+      if (!DESIGNATIONS.includes(req.body.designation)) {
+        return res.status(400).json({
+          success: false,
+          message: `Designation must be one of: ${DESIGNATIONS.join(', ')}.`,
+        });
+      }
     }
 
     // Payment screenshot: the form can only set a link (which replaces the
@@ -397,17 +390,6 @@ router.put('/:id', async (req, res) => {
       req.body.membershipNumber = n;
     }
 
-    if (
-      req.body.rank !== undefined &&
-      req.body.rank !== '' &&
-      req.body.rank !== member.rank && // keep a rank that was later removed from the list
-      !RANKS.includes(req.body.rank)
-    ) {
-      return res.status(400).json({
-        success: false,
-        message: 'Unknown rank. Ranks are set in server/config/ranks.js.',
-      });
-    }
 
     allowedFields.forEach((field) => {
       if (req.body[field] !== undefined) {

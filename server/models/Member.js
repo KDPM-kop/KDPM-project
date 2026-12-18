@@ -74,26 +74,22 @@ const memberSchema = new mongoose.Schema(
       default: null,
       min: 1,
     },
-    // Role given by the president (see config/roles.js); everyone starts as Member
-    role: {
-      type: String,
-      default: 'Member',
-      trim: true,
-    },
-    // Free-text title, e.g. "CME Coordinator 2026"
+    // Free-text title given by the president, e.g. "CME Coordinator 2026"
     customRole: {
       type: String,
       default: '',
       trim: true,
       maxlength: 100,
     },
-    // Position in the association (see config/ranks.js); '' = no rank
-    rank: {
+    // Position in the association (see config/designations.js); decides the
+    // order of the public Members page. Everyone starts as "Member".
+    designation: {
       type: String,
-      default: '',
+      default: 'Member',
       trim: true,
     },
-    designation: {
+    // Job title at their workplace (the Google Form's "Designation at primary association")
+    jobTitle: {
       type: String,
       default: '',
       trim: true,

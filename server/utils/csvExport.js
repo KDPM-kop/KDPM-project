@@ -6,8 +6,9 @@
 const CSV_HEADERS = [
   'Membership No',
   'Full Name',
-  'Role',
+  'Designation',
   'Custom Role',
+  'Position at Workplace',
   'Email',
   'Phone',
   'Qualification',
@@ -23,8 +24,9 @@ const CSV_HEADERS = [
 const FIELD_MAP = [
   'membershipNumber',
   'fullName',
-  'role',
+  'designation',
   'customRole',
+  'jobTitle',
   'email',
   'phone',
   'qualification',

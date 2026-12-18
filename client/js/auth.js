@@ -214,6 +214,25 @@ function formatDateInput(dateStr) {
   return new Date(dateStr).toISOString().split('T')[0];
 }
 
+// ---- Designations (keep in step with server/config/designations.js) ----
+const DESIGNATIONS = [
+  'President',
+  'Vice President',
+  'Secretary',
+  'Treasurer',
+  'Executive Board',
+  'Advisory Board',
+  'Member',
+];
+
+/** Fill a <select> with the designations and select `current`. */
+function fillDesignationSelect(select, current) {
+  select.innerHTML = DESIGNATIONS.map(
+    (d) => `<option value="${d}">${d === 'Member' ? 'Member (no designation)' : d}</option>`
+  ).join('');
+  select.value = DESIGNATIONS.includes(current) ? current : 'Member';
+}
+
 // ---- Status badge helper ----
 function statusBadge(status) {
   const labels = {

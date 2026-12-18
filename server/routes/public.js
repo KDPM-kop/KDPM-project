@@ -2,7 +2,7 @@ const express = require('express');
 const Member = require('../models/Member');
 const { formatDoctorName } = require('../utils/formatName');
 const News = require('../models/News');
-const { RANKS } = require('../config/ranks');
+const { DESIGNATIONS } = require('../config/designations');
 const router = express.Router();
 
 /**
@@ -16,13 +16,13 @@ router.get('/members', async (req, res) => {
       membershipStatus: 'active',
       approvalStatus: { $ne: 'pending' },
     })
-      .select('fullName membershipNumber role customRole rank qualification specialization address membershipType notes profilePhoto profilePicLink designation primaryAssociation mmcNumber labAttachments hobbies specialInterests gender')
+      .select('fullName membershipNumber customRole designation jobTitle qualification specialization address membershipType notes profilePhoto profilePicLink primaryAssociation mmcNumber labAttachments hobbies specialInterests gender')
       .sort({ fullName: 1 });
 
     res.json({
       success: true,
       data: members,
-      ranks: RANKS, // display order, highest priority first
+      designations: DESIGNATIONS, // display order, highest first
     });
   } catch (error) {
     console.error('Error fetching public members:', error);
@@ -83,7 +83,7 @@ const TEXT_FIELDS = {
   qualification: 200,
   specialization: 200,
   mmcNumber: 50,
-  designation: 200,
+  jobTitle: 200,
   primaryAssociation: 300,
   address: 500,
   labAttachments: 500,

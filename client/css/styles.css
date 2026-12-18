@@ -1682,3 +1682,8 @@ textarea.form-control {
   font-weight: 700;
   vertical-align: middle;
 }
+
+.member-info-cell .member-role-line.custom {
+  color: var(--accent-500);
+  font-weight: 500;
+}

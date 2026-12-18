@@ -659,6 +659,40 @@
   margin-top: 4rem;
 }
 
+/* ---------- Office bearers: centered rows ---------- */
+.office-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.75rem;
+  margin-bottom: 1.75rem;
+  perspective: 1100px;
+}
+
+.office-row .member-card {
+  width: 290px;
+  max-width: 100%;
+}
+
+/* president: a little larger, with a magenta ring */
+.office-row.is-president .member-card {
+  width: 330px;
+  border-color: rgba(209, 18, 117, 0.35);
+  box-shadow:
+    0 0 0 3px rgba(209, 18, 117, 0.12),
+    0 18px 40px rgba(40, 30, 93, 0.14);
+}
+
+.office-row.is-president .member-avatar {
+  width: 104px;
+  height: 104px;
+  font-size: 2rem;
+}
+
+.office-row.is-president .member-name {
+  font-size: 1.32rem;
+}
+
 /* ---------- Member cards ---------- */
 .members-grid {
   display: grid;
@@ -1116,8 +1150,7 @@
   margin-bottom: 1rem;
 }
 
-/* slanted tags */
-.showcase-rank,
+/* slanted tag */
 .showcase-type {
   display: inline-block;
   padding: 0.35rem 1rem;
@@ -1126,11 +1159,6 @@
   letter-spacing: 0.12em;
   text-transform: uppercase;
   transform: skewX(-12deg);
-}
-
-.showcase-rank {
-  background: var(--brand-magenta);
-  color: #fff;
 }
 
 .showcase-type {
@@ -1138,21 +1166,7 @@
   color: var(--brand-navy);
 }
 
-.showcase-role-tag {
-  display: inline-block;
-  padding: 0.35rem 1rem;
-  font-size: 0.78rem;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  transform: skewX(-12deg);
-  background: var(--brand-navy);
-  color: #fff;
-}
-
 .showcase-role:empty,
-.showcase-rank:empty,
-.showcase-role-tag:empty,
 .showcase-custom-role:empty {
   display: none;
 }

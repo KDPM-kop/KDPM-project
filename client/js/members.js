@@ -139,9 +139,10 @@
         <td>
           <div class="member-info-cell">
             <span class="member-name">${escapeHTML(m.fullName)}</span>
-            ${m.customRole || (m.role && m.role !== 'Member')
-              ? `<span class="member-role-line">${escapeHTML(m.customRole || m.role)}</span>`
+            ${m.designation && m.designation !== 'Member'
+              ? `<span class="member-role-line">${escapeHTML(m.designation)}</span>`
               : ''}
+            ${m.customRole ? `<span class="member-role-line custom">${escapeHTML(m.customRole)}</span>` : ''}
           </div>
         </td>
         <td style="font-size: 13px; color: var(--text-secondary);">${escapeHTML(m.email)}</td>
@@ -203,6 +204,7 @@
     editingMemberId = null;
     document.getElementById('modalTitle').textContent = 'Add Member';
     document.getElementById('memberForm').reset();
+    fillDesignationSelect(document.getElementById('mDesignation'), 'Member');
 
     // Set default dates
     const today = new Date();
@@ -226,7 +228,8 @@
       document.getElementById('mPhone').value = m.phone || '';
       document.getElementById('mQualification').value = m.qualification || '';
       document.getElementById('mSpecialization').value = m.specialization || '';
-      document.getElementById('mDesignation').value = m.designation || '';
+      fillDesignationSelect(document.getElementById('mDesignation'), m.designation);
+      document.getElementById('mJobTitle').value = m.jobTitle || '';
       document.getElementById('mPrimaryAssociation').value = m.primaryAssociation || '';
       document.getElementById('mMmcNumber').value = m.mmcNumber || '';
       document.getElementById('mLabAttachments').value = m.labAttachments || '';

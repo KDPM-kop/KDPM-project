@@ -5,6 +5,7 @@ const path = require('path');
 const connectDB = require('./config/db');
 const { initCronJobs } = require('./services/cronService');
 const { assignMissingMembershipNumbers } = require('./services/membershipNumbers');
+const { normalizeDesignations } = require('./services/designations');
 
 // Import routes
 const authRoutes = require('./routes/auth');
@@ -73,6 +74,14 @@ const startServer = async () => {
   try {
     // Connect to MongoDB
     await connectDB();
+
+    // Designation is a fixed list now; move old free-text values to jobTitle
+    try {
+      const fixed = await normalizeDesignations();
+      if (fixed) console.log(`🏷️  Updated designation on ${fixed} member(s).`);
+    } catch (err) {
+      console.error('❌ Designation update failed:', err.message);
+    }
 
     // Number any approved members that don't have a membership number yet
     // (on first run this numbers all existing members, oldest first)

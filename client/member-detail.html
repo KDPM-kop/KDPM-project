@@ -129,7 +129,12 @@
                 </div>
                 <div class="form-group">
                   <label class="form-label" for="eDesignation">Designation</label>
-                  <input type="text" class="form-control" id="eDesignation" name="designation">
+                  <select class="form-control" id="eDesignation" name="designation"></select>
+                  <small class="form-hint">Position in the association; sets the order on the Members page.</small>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="eJobTitle">Position at Workplace</label>
+                  <input type="text" class="form-control" id="eJobTitle" name="jobTitle" placeholder="e.g. Consultant Pathologist">
                 </div>
                 <div class="form-group">
                   <label class="form-label" for="ePrimaryAssociation">Primary Association</label>
@@ -169,21 +174,8 @@
                   <small class="form-hint">Given automatically on approval. Change only to correct it.</small>
                 </div>
                 <div class="form-group">
-                  <label class="form-label" for="eRole">Role</label>
-                  <select class="form-control" id="eRole" name="role">
-                    <option value="Member">Member</option>
-                  </select>
-                </div>
-                <div class="form-group">
                   <label class="form-label" for="eCustomRole">Custom Role</label>
                   <input type="text" class="form-control" id="eCustomRole" name="customRole" maxlength="100" placeholder="e.g. CME Coordinator 2026">
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="eRank">Rank</label>
-                  <select class="form-control" id="eRank" name="rank">
-                    <option value="">No rank</option>
-                  </select>
-                  <small class="form-hint" id="eRankHint"></small>
                 </div>
                 <div class="form-group">
                   <label class="form-label" for="eStatus">Status</label>

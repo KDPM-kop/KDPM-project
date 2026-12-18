@@ -1,8 +1,10 @@
 /**
  * Members page (directory.html)
- * Members are grouped by rank, highest priority first (order comes from the
- * server's config/ranks.js). Members without a rank are listed after the
- * ranked groups, split into Lifetime and Temporary members.
+ * Order follows the member's designation:
+ *   Office Bearers — President, then Vice President, then Secretary and
+ *   Treasurer side by side — then Executive Board, Advisory Board, and
+ *   everyone else under "Our Esteemed Members".
+ * Within a group, members are ordered by membership number.
  */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -23,7 +25,7 @@ async function fetchMembers() {
 
     if (data.success) {
       allMembers = data.data;
-      renderDirectory(allMembers, data.ranks || []);
+      renderDirectory(allMembers);
     } else {
       showError('Failed to load members.');
     }
@@ -35,49 +37,86 @@ async function fetchMembers() {
 
 const isLifetime = (m) => (m.membershipType || '').toLowerCase().includes('life');
 
+// "Member" is the default designation and is never shown publicly
+const shownDesignation = (m) =>
+  m.designation && m.designation !== 'Member' ? m.designation : '';
+
+const byNumberThenName = (a, b) =>
+  (a.membershipNumber || Infinity) - (b.membershipNumber || Infinity) ||
+  (a.fullName || '').localeCompare(b.fullName || '');
+
 /**
- * Build the list of sections: one per rank (in priority order), then the
- * unranked members split by membership type. Empty sections are skipped.
+ * Sections in page order. Office bearers are split into rows so the
+ * president sits alone at the top and secretary/treasurer share a row.
+ * Empty rows and sections are dropped.
  */
-function buildSections(members, ranks) {
-  const sections = ranks.map((rank) => ({
-    title: rank,
-    members: members.filter((m) => m.rank === rank),
-  }));
+function buildSections(members) {
+  const sorted = [...members].sort(byNumberThenName);
+  const withDesignation = (...names) => sorted.filter((m) => names.includes(m.designation));
+  const known = ['President', 'Vice President', 'Secretary', 'Treasurer', 'Executive Board', 'Advisory Board'];
 
-  // Members with no rank, or a rank no longer in the list
-  const unranked = members.filter((m) => !m.rank || !ranks.includes(m.rank));
-  sections.push(
-    { title: 'Lifetime Members', members: unranked.filter(isLifetime) },
-    { title: 'Temporary Members', members: unranked.filter((m) => !isLifetime(m)) }
-  );
+  const sections = [
+    {
+      title: 'Office Bearers',
+      kind: 'office',
+      rows: [
+        withDesignation('President'),
+        withDesignation('Vice President'),
+        // secretary first, then treasurer, side by side
+        [...withDesignation('Secretary'), ...withDesignation('Treasurer')],
+      ].filter((row) => row.length),
+    },
+    { title: 'Executive Board', rows: [withDesignation('Executive Board')] },
+    { title: 'Advisory Board', rows: [withDesignation('Advisory Board')] },
+    { title: 'Our Esteemed Members', rows: [sorted.filter((m) => !known.includes(m.designation))] },
+  ];
 
-  return sections.filter((s) => s.members.length);
+  return sections
+    .map((s) => ({ ...s, rows: s.rows.filter((row) => row.length) }))
+    .filter((s) => s.rows.length)
+    .map((s) => ({ ...s, members: s.rows.flat() }));
 }
 
-function renderDirectory(members, ranks) {
+function renderDirectory(members) {
   const container = document.getElementById('directorySections');
   container.removeAttribute('aria-busy');
 
-  const sections = buildSections(members, ranks);
+  const sections = buildSections(members);
   if (!sections.length) {
     container.innerHTML = '<div class="members-grid"><p class="empty-state">No members to show yet.</p></div>';
     return;
   }
 
   container.innerHTML = sections
-    .map(
-      (section, i) => `
+    .map((section, i) => {
+      const title = `
       <h3 class="section-title${i ? ' mt-4' : ''}">
         ${escapeHTML(section.title)} <span class="section-count">${section.members.length}</span>
-      </h3>
+      </h3>`;
+      if (section.kind === 'office') {
+        return (
+          title +
+          section.rows
+            .map(
+              (row, r) => `
+      <div class="office-row${r === 0 && row[0].designation === 'President' ? ' is-president' : ''}">
+        ${row.map((m) => createMemberCard(m)).join('')}
+      </div>`
+            )
+            .join('')
+        );
+      }
+      return (
+        title +
+        `
       <div class="members-grid">
         ${section.members.map((m) => createMemberCard(m)).join('')}
       </div>`
-    )
+      );
+    })
     .join('');
 
-  // Display order (rank groups first) drives the profile's prev/next arrows
+  // Display order drives the profile's prev/next arrows
   orderedMembers = sections.flatMap((s) => s.members);
 
   container.querySelectorAll('.member-card').forEach((card) => {
@@ -115,7 +154,7 @@ function createMemberCard(member) {
   const initials = getInitials(member.fullName);
   // Designation is the member's position in the association: a label
   // under the name. Workplace details live in the profile.
-  const designation = isPlaceholder(member.designation) ? '' : member.designation.trim();
+  const designation = shownDesignation(member);
   const qualification = member.qualification || '';
 
   return `
@@ -142,11 +181,9 @@ function createMemberCard(member) {
   `;
 }
 
-// Custom role, else the role when it's more than plain "Member"
+// Free-text custom role, shown under the designation
 function titleLine(member) {
-  if (member.customRole) return member.customRole;
-  if (member.role && member.role !== 'Member') return member.role;
-  return '';
+  return member.customRole || '';
 }
 
 // Uploaded profile photo (data URL) if present, otherwise initials
@@ -308,20 +345,17 @@ function fillShowcase(m) {
     : `<div class="showcase-monogram" aria-hidden="true"><span>${escapeHTML(initials)}</span></div>`;
   document.getElementById('showcaseWatermark').textContent = initials;
 
-  const rank = document.getElementById('showcaseRank');
-  rank.textContent = m.rank || '';
-  const role = document.getElementById('showcaseRoleTag');
-  role.textContent = m.role && m.role !== 'Member' && m.role !== m.rank ? m.role : '';
   document.getElementById('showcaseCustomRole').textContent = m.customRole || '';
   document.getElementById('showcaseType').textContent =
     (m.membershipType || '').toLowerCase().includes('life') ? 'Lifetime Member' : 'Member';
 
   document.getElementById('showcaseName').textContent = displayName;
-  document.getElementById('showcaseRole').textContent = isPlaceholder(m.designation) ? '' : m.designation;
+  document.getElementById('showcaseRole').textContent = shownDesignation(m);
 
   const facts = [
     ['Membership No', m.membershipNumber],
     ['Qualification', m.qualification],
+    ['Position at Workplace', m.jobTitle],
     ['Primary Association', m.primaryAssociation],
     ['Specialization', m.specialization],
     ['MMC No', m.mmcNumber],

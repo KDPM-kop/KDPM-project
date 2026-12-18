@@ -37,8 +37,10 @@ const COLUMN_MAP = {
   'membership': 'membershipType',
   'hobbies': 'hobbies',
   'profile pic': 'profilePicLink',
-  'designation': 'designation',
-  'designation at primary association': 'designation',
+  // The form's "designation" is the job title at their workplace; the
+  // association designation is set by the admin, never from the sheet
+  'designation': 'jobTitle',
+  'designation at primary association': 'jobTitle',
   'primary association': 'primaryAssociation',
   'primary association (gov/private, institution/lab)': 'primaryAssociation',
   'mmc no': 'mmcNumber',
@@ -114,7 +116,7 @@ function mapRowToMember(row) {
       if (normalizedKey.startsWith('primary association')) {
         modelField = 'primaryAssociation';
       } else if (normalizedKey.startsWith('designation')) {
-        modelField = 'designation';
+        modelField = 'jobTitle';
       } else if (normalizedKey.startsWith('special interest')) {
         modelField = 'specialInterests';
       } else if (normalizedKey.startsWith('laboratory attachment')) {

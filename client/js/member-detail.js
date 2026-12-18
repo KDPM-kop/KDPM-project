@@ -14,58 +14,9 @@
   }
 
   let memberData = null;
-  let ranks = [];
-  let roles = ['Member'];
 
-  // Load member (and the rank and role lists for the edit form)
+  // Load member
   loadMember();
-  loadRanks();
-  loadRoles();
-
-  async function loadRoles() {
-    try {
-      const data = await AuthService.apiRequest('/members/roles');
-      if (data.data && data.data.length) roles = data.data;
-    } catch (error) {
-      roles = ['Member'];
-    }
-    if (memberData) fillRoleOptions(memberData.role);
-  }
-
-  function fillRoleOptions(current) {
-    const select = document.getElementById('eRole');
-    const options = [...roles];
-    // keep a role that was removed from the list so saving doesn't change it
-    if (current && !options.includes(current)) options.push(current);
-    select.innerHTML = options
-      .map((r) => `<option value="${escapeHTML(r)}">${escapeHTML(r)}</option>`)
-      .join('');
-    select.value = current || 'Member';
-  }
-
-  async function loadRanks() {
-    try {
-      const data = await AuthService.apiRequest('/members/ranks');
-      ranks = data.data || [];
-    } catch (error) {
-      ranks = [];
-    }
-    if (memberData) fillRankOptions(memberData.rank);
-  }
-
-  function fillRankOptions(current) {
-    const select = document.getElementById('eRank');
-    const options = [...ranks];
-    // keep a rank that was removed from the list so saving doesn't clear it
-    if (current && !options.includes(current)) options.push(current);
-    select.innerHTML =
-      '<option value="">No rank</option>' +
-      options.map((r) => `<option value="${escapeHTML(r)}">${escapeHTML(r)}</option>`).join('');
-    select.value = current || '';
-    document.getElementById('eRankHint').textContent = ranks.length
-      ? ''
-      : 'No ranks set up yet (server/config/ranks.js).';
-  }
 
   async function loadMember() {
     try {
@@ -104,7 +55,8 @@
    * Header line: designation (position in the association) and qualification.
    */
   function buildDesignationLine(m) {
-    return [m.designation, m.qualification]
+    const designation = m.designation && m.designation !== 'Member' ? m.designation : '';
+    return [designation, m.jobTitle, m.qualification]
       .map((v) => (v || '').trim())
       .filter(Boolean)
       .join(' • ');
@@ -191,7 +143,11 @@
       </div>
       <div class="info-item">
         <div class="info-label">Designation</div>
-        <div class="info-value">${escapeHTML(m.designation || '—')}</div>
+        <div class="info-value">${escapeHTML(m.designation || 'Member')}</div>
+      </div>
+      <div class="info-item">
+        <div class="info-label">Position at Workplace</div>
+        <div class="info-value">${escapeHTML(m.jobTitle || '—')}</div>
       </div>
       <div class="info-item">
         <div class="info-label">Primary Association</div>
@@ -247,16 +203,8 @@
         <div class="info-value">${badge}</div>
       </div>
       <div class="info-item">
-        <div class="info-label">Rank</div>
-        <div class="info-value">${escapeHTML(m.rank || '—')}</div>
-      </div>
-      <div class="info-item">
         <div class="info-label">Membership No</div>
         <div class="info-value">${m.membershipNumber ? m.membershipNumber : (isPending ? 'Given on approval' : '—')}</div>
-      </div>
-      <div class="info-item">
-        <div class="info-label">Role</div>
-        <div class="info-value">${escapeHTML(m.role || 'Member')}</div>
       </div>
       <div class="info-item">
         <div class="info-label">Custom Role</div>
@@ -305,7 +253,8 @@
     document.getElementById('ePhone').value = m.phone || '';
     document.getElementById('eQualification').value = m.qualification || '';
     document.getElementById('eSpecialization').value = m.specialization || '';
-    document.getElementById('eDesignation').value = m.designation || '';
+    fillDesignationSelect(document.getElementById('eDesignation'), m.designation);
+    document.getElementById('eJobTitle').value = m.jobTitle || '';
     document.getElementById('ePrimaryAssociation').value = m.primaryAssociation || '';
     document.getElementById('eMmcNumber').value = m.mmcNumber || '';
     document.getElementById('eLabAttachments').value = m.labAttachments || '';
@@ -322,8 +271,6 @@
     document.getElementById('eEndDate').value = formatDateInput(m.membershipEndDate);
     document.getElementById('eAddress').value = m.address || '';
     document.getElementById('eNotes').value = m.notes || '';
-    fillRankOptions(m.rank);
-    fillRoleOptions(m.role);
     document.getElementById('eMembershipNumber').value = m.membershipNumber || '';
     document.getElementById('eCustomRole').value = m.customRole || '';
   }

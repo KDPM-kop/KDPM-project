@@ -78,8 +78,8 @@
           <input id="jMmc" name="mmcNumber" maxlength="50">
         </div>
         <div class="join-field">
-          <label for="jDesignation">Designation</label>
-          <input id="jDesignation" name="designation" placeholder="Your position in the association, if any" maxlength="200">
+          <label for="jDesignation">Designation at workplace</label>
+          <input id="jDesignation" name="jobTitle" placeholder="e.g. Consultant Pathologist" maxlength="200">
         </div>
       </div>
       <div class="join-field">

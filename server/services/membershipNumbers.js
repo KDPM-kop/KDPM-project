@@ -18,8 +18,7 @@ async function nextMembershipNumber() {
 
 /**
  * Give a number to every approved member that doesn't have one, oldest
- * first (by when they were added). Also sets the default role on members
- * created before roles existed. Safe to run any time; it only fills gaps.
+ * first (by when they were added). Safe to run any time; it only fills gaps.
  */
 async function assignMissingMembershipNumbers() {
   // keep the counter ahead of any existing number (e.g. set by hand)
@@ -28,11 +27,6 @@ async function assignMissingMembershipNumbers() {
     .select('membershipNumber')
     .lean();
   if (highest) await raiseSequence(COUNTER, highest.membershipNumber);
-
-  await Member.updateMany(
-    { $or: [{ role: { $exists: false } }, { role: '' }, { role: null }] },
-    { $set: { role: 'Member' } }
-  );
 
   const unnumbered = await Member.find({
     approvalStatus: { $ne: 'pending' },
