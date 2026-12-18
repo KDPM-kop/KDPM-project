@@ -37,6 +37,8 @@ async function fetchMembers() {
 
 const isLifetime = (m) => (m.membershipType || '').toLowerCase().includes('life');
 
+const OFFICE_BEARERS = ['President', 'Vice President', 'Secretary', 'Treasurer'];
+
 // "Member" is the default designation and is never shown publicly
 const shownDesignation = (m) =>
   m.designation && m.designation !== 'Member' ? m.designation : '';
@@ -152,8 +154,10 @@ function formatDisplayName(fullName) {
 function createMemberCard(member) {
   const displayName = formatDisplayName(member.fullName);
   const initials = getInitials(member.fullName);
-  // Designation is the member's position in the association ("Member" is hidden)
-  const designation = shownDesignation(member);
+  // Only office bearers get their designation on the card; board members
+  // are already grouped under their board's heading, so the card shows just
+  // their custom role (if any). The full profile still shows the board.
+  const designation = OFFICE_BEARERS.includes(member.designation) ? member.designation : '';
   const qualification = member.qualification || '';
   const custom = titleLine(member);
 
