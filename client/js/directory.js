@@ -152,30 +152,37 @@ function formatDisplayName(fullName) {
 function createMemberCard(member) {
   const displayName = formatDisplayName(member.fullName);
   const initials = getInitials(member.fullName);
-  // Designation is the member's position in the association: a label
-  // under the name. Workplace details live in the profile.
+  // Designation is the member's position in the association ("Member" is hidden)
   const designation = shownDesignation(member);
   const qualification = member.qualification || '';
+  const custom = titleLine(member);
 
+  // Tall portrait card: photo (or initials) fills the card, details sit on a
+  // dark band at the bottom, a light frame peeks out behind the cut corner
   return `
-    <div class="member-card" data-id="${escapeHTML(member._id)}" tabindex="0" role="button" aria-label="View profile of ${escapeHTML(displayName)}">
-      <span class="card-glare" aria-hidden="true"></span>
-      <div class="member-card-bg"></div>
-      ${member.membershipNumber ? `<span class="member-no-chip">No. ${escapeHTML(member.membershipNumber)}</span>` : ''}
-      <div class="member-card-content">
-        <div class="member-avatar-wrapper">
-          <div class="member-avatar">${avatarContent(member, initials)}</div>
+    <div class="member-card${hasPhoto(member) ? ' has-photo' : ''}" data-id="${escapeHTML(member._id)}" tabindex="0" role="button" aria-label="View profile of ${escapeHTML(displayName)}">
+      <span class="card-frame" aria-hidden="true"></span>
+      <div class="card-body">
+        <div class="card-face">
+          <div class="card-portrait" aria-hidden="true">
+            ${hasPhoto(member)
+              ? `<img class="card-photo" src="${member.profilePhoto}" alt="">`
+              : `<div class="card-monogram"><span>${escapeHTML(initials)}</span></div>`}
+          </div>
+          <span class="card-glare" aria-hidden="true"></span>
+          <div class="card-info">
+            <div class="card-name-row">
+              <h3 class="member-name">${escapeHTML(displayName)}</h3>
+              ${member.membershipNumber ? `<span class="member-no-chip" title="Membership No">${escapeHTML(member.membershipNumber)}</span>` : ''}
+            </div>
+            ${designation || custom ? `
+            <div class="card-tags">
+              ${designation ? `<span class="member-designation">${escapeHTML(designation)}</span>` : ''}
+              ${custom ? `<span class="member-title-line">${escapeHTML(custom)}</span>` : ''}
+            </div>` : ''}
+            ${qualification ? `<p class="member-qualification">${escapeHTML(qualification)}</p>` : ''}
+          </div>
         </div>
-        <div class="member-text-group">
-          <h3 class="member-name">${escapeHTML(displayName)}</h3>
-          ${designation ? `<p class="member-designation">${escapeHTML(designation)}</p>` : ''}
-          ${titleLine(member) ? `<p class="member-title-line">${escapeHTML(titleLine(member))}</p>` : ''}
-          ${qualification ? `<p class="member-qualification">${escapeHTML(qualification)}</p>` : '<p class="member-qualification is-empty">&nbsp;</p>'}
-        </div>
-      </div>
-      <div class="member-card-overlay">
-        <span>View Profile</span>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
       </div>
     </div>
   `;
@@ -191,11 +198,6 @@ function hasPhoto(member) {
   return /^data:image\/(jpeg|png|webp);base64,/.test(member.profilePhoto || '');
 }
 
-function avatarContent(member, initials) {
-  return hasPhoto(member)
-    ? `<img class="member-photo" src="${member.profilePhoto}" alt="">`
-    : escapeHTML(initials);
-}
 
 function getInitials(name) {
   if (!name) return '?';
@@ -227,6 +229,8 @@ function attachTilt(card) {
       card.style.setProperty('--rx', `${(0.5 - y) * 14}deg`);
       card.style.setProperty('--gx', `${x * 100}%`);
       card.style.setProperty('--gy', `${y * 100}%`);
+      card.style.setProperty('--mx', (x - 0.5).toFixed(3));
+      card.style.setProperty('--my', (y - 0.5).toFixed(3));
       card.classList.add('is-tilting');
     });
   });
@@ -237,6 +241,8 @@ function attachTilt(card) {
     card.classList.remove('is-tilting');
     card.style.removeProperty('--rx');
     card.style.removeProperty('--ry');
+    card.style.removeProperty('--mx');
+    card.style.removeProperty('--my');
   });
 }
 

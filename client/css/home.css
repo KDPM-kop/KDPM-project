@@ -664,84 +664,165 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 1.75rem;
-  margin-bottom: 1.75rem;
+  gap: 2rem;
+  margin-bottom: 2rem;
   perspective: 1100px;
 }
 
 .office-row .member-card {
-  width: 290px;
+  width: 236px;
   max-width: 100%;
 }
 
-/* president: a little larger, with a magenta ring */
 .office-row.is-president .member-card {
-  width: 330px;
-  border-color: rgba(209, 18, 117, 0.35);
-  box-shadow:
-    0 0 0 3px rgba(209, 18, 117, 0.12),
-    0 18px 40px rgba(40, 30, 93, 0.14);
+  width: 272px;
 }
 
-.office-row.is-president .member-avatar {
-  width: 104px;
-  height: 104px;
-  font-size: 2rem;
-}
-
-.office-row.is-president .member-name {
-  font-size: 1.32rem;
-}
-
-/* ---------- Member cards ---------- */
+/* ---------- Member cards: tall portrait cards ---------- */
 .members-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 1.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 2rem 1.75rem;
   perspective: 1100px;
+}
+
+/* the shape: top-right corner cut at an angle */
+.member-card,
+.card-frame,
+.card-face {
+  --cut: polygon(0 0, 82% 0, 100% 9%, 100% 100%, 0 100%);
 }
 
 .member-card {
   --rx: 0deg;
   --ry: 0deg;
   --lift: 0px;
+  --mx: 0;
+  --my: 0;
   position: relative;
-  display: flex;
-  flex-direction: column;
-  background: #fff;
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  /* no overflow:hidden — it would flatten the 3D layers */
-  text-align: center;
+  aspect-ratio: 5 / 7;
   cursor: pointer;
+  outline: none;
   transform-style: preserve-3d;
   transform: translateY(var(--lift)) rotateX(var(--rx)) rotateY(var(--ry));
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.04);
-  transition:
-    transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1),
-    box-shadow 0.35s,
-    border-color 0.35s;
+  transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
   will-change: transform;
 }
 
 /* while the pointer moves, follow it closely */
 .member-card.is-tilting {
-  transition:
-    transform 0.12s ease-out,
-    box-shadow 0.35s,
-    border-color 0.35s;
+  transition: transform 0.12s ease-out;
+}
+
+.member-card:hover,
+.member-card:focus-visible {
+  --lift: -8px;
+}
+
+.member-card:active {
+  --lift: -3px;
+}
+
+/* light frame peeking out behind the card (top-right) */
+.card-frame {
+  position: absolute;
+  inset: 0;
+  clip-path: var(--cut);
+  background: linear-gradient(160deg, #e4e1f3 0%, #cfc9e8 100%);
+  transform: translate(9px, -9px) translateZ(-1px);
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.35s;
+}
+
+.member-card:hover .card-frame,
+.member-card:focus-visible .card-frame {
+  transform: translate(13px, -13px) translateZ(-1px);
+  background: linear-gradient(160deg, #f6c6de 0%, #d11275 160%);
+}
+
+/* drop shadow lives on a wrapper: the clipped face can't cast one itself */
+.card-body {
+  position: absolute;
+  inset: 0;
+  filter: drop-shadow(0 14px 24px rgba(27, 20, 66, 0.22));
+  transition: filter 0.35s;
+}
+
+.member-card:hover .card-body,
+.member-card:focus-visible .card-body {
+  filter: drop-shadow(0 26px 36px rgba(40, 30, 93, 0.35));
+}
+
+.card-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  clip-path: var(--cut);
+  background: linear-gradient(160deg, var(--brand-navy) 0%, var(--brand-violet) 70%, #6b1d6d 100%);
+}
+
+/* portrait fills the card and drifts against the tilt for depth */
+.card-portrait {
+  position: absolute;
+  inset: -6%;
+  transform: translate(calc(var(--mx) * -14px), calc(var(--my) * -14px)) scale(1);
+  transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.member-card.is-tilting .card-portrait {
+  transition: transform 0.12s ease-out;
+}
+
+.member-card:hover .card-portrait,
+.member-card:focus-visible .card-portrait {
+  transform: translate(calc(var(--mx) * -14px), calc(var(--my) * -14px)) scale(1.05);
+}
+
+.card-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+  display: block;
+}
+
+/* no photo: big initials on the brand gradient with light streaks */
+.card-monogram {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding-bottom: 32%;
+  background:
+    radial-gradient(circle at 85% 8%, rgba(209, 18, 117, 0.6) 0%, transparent 45%),
+    repeating-linear-gradient(115deg, transparent 0 22px, rgba(255, 255, 255, 0.05) 22px 23px),
+    linear-gradient(160deg, var(--brand-navy) 0%, var(--brand-violet) 75%, #6b1d6d 100%);
+}
+
+.card-monogram span {
+  width: 52%;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 0 0 10px rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  font-size: clamp(2rem, 4.2vw, 3rem);
+  font-weight: 800;
+  letter-spacing: 0.02em;
 }
 
 /* light sheen that follows the pointer */
 .card-glare {
   position: absolute;
   inset: 0;
-  z-index: 4;
-  border-radius: inherit;
+  z-index: 3;
   pointer-events: none;
   background: radial-gradient(
     circle at var(--gx, 50%) var(--gy, 0%),
-    rgba(255, 255, 255, 0.55) 0%,
+    rgba(255, 255, 255, 0.5) 0%,
     rgba(255, 255, 255, 0.12) 28%,
     transparent 60%
   );
@@ -750,203 +831,117 @@
   transition: opacity 0.35s;
 }
 
-.member-card-bg {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 92px;
-  border-radius: 20px 20px 0 0;
-  background:
-    radial-gradient(circle at 85% 0%, rgba(209, 18, 117, 0.55) 0%, transparent 55%),
-    linear-gradient(135deg, var(--brand-navy) 0%, var(--brand-violet) 100%);
-  transition: filter 0.35s;
-}
-
-.member-no-chip {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  z-index: 3;
-  padding: 3px 9px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.16);
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  color: #fff;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  font-variant-numeric: tabular-nums;
-  backdrop-filter: blur(4px);
-}
-
-.member-title-line {
-  margin: -0.15rem 0 0;
-  color: var(--brand-magenta);
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.member-card-content {
-  position: relative;
-  z-index: 2;
-  transform-style: preserve-3d;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 0 1.5rem 2.75rem;
-}
-
-.member-card:hover,
-.member-card:focus-visible {
-  --lift: -8px;
-  border-color: rgba(209, 18, 117, 0.35);
-  box-shadow:
-    0 0 0 1px rgba(209, 18, 117, 0.15),
-    0 26px 50px rgba(40, 30, 93, 0.22);
-}
-
-.member-card:hover .card-glare {
+.member-card:hover .card-glare,
+.member-card:focus-visible .card-glare {
   opacity: 1;
 }
 
-.member-card:hover .member-card-bg {
-  filter: brightness(1.15) saturate(1.1);
+/* details band at the bottom */
+.card-info {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  padding: 2.75rem 0.9rem 0.85rem;
+  background: linear-gradient(
+    180deg,
+    rgba(17, 12, 43, 0) 0%,
+    rgba(17, 12, 43, 0.78) 38%,
+    rgba(17, 12, 43, 0.94) 100%
+  );
+  color: #fff;
+  text-align: left;
 }
 
-.member-card:active {
-  --lift: -3px;
-}
-
-/* the portrait and name pop forward out of the card */
-.member-avatar-wrapper,
-.member-text-group {
-  transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.member-card:hover .member-avatar-wrapper,
-.member-card:focus-visible .member-avatar-wrapper {
-  transform: translateZ(46px) scale(1.06);
-}
-
-.member-card:hover .member-text-group,
-.member-card:focus-visible .member-text-group {
-  transform: translateZ(24px);
-}
-
-.member-photo {
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  object-fit: cover;
-}
-
-.member-avatar-wrapper {
-  margin: 36px auto 1rem;
-  padding: 5px;
-  background: #fff;
-  border-radius: 50%;
-  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
-}
-
-.member-avatar {
-  width: 88px;
-  height: 88px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #f4f2fb 0%, #fbeef5 100%);
-  color: var(--brand-navy);
-  font-size: 1.7rem;
-  font-weight: 800;
-  letter-spacing: 0.02em;
+.card-name-row {
   display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.member-text-group {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.4rem;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.5rem;
 }
 
 .member-name {
   margin: 0;
-  color: var(--ink);
-  font-size: 1.18rem;
-  font-weight: 700;
-  letter-spacing: -0.015em;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
 }
 
-/* Designation: the member's position in the association */
+.office-row.is-president .member-name {
+  font-size: 1.15rem;
+}
+
+/* membership number in the corner slot */
+.member-no-chip {
+  flex-shrink: 0;
+  min-width: 2rem;
+  padding: 0.2rem 0.45rem;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.member-no-chip::before {
+  content: 'No. ';
+  font-weight: 600;
+  opacity: 0.75;
+}
+
+.card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.5rem;
+  margin-top: 0.5rem;
+}
+
+/* designation: slanted magenta tag */
 .member-designation {
   display: inline-block;
-  margin: 0;
-  padding: 0.25rem 0.75rem;
-  border-radius: 6px;
-  background: var(--navy-tint);
-  color: var(--brand-navy);
-  font-size: 0.8rem;
-  font-weight: 700;
-  line-height: 1.35;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  padding: 0.18rem 0.6rem;
+  background: var(--brand-magenta);
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transform: skewX(-12deg);
   white-space: nowrap;
 }
 
+.member-title-line {
+  color: #f9a8d4;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
 .member-qualification {
-  display: inline-block;
-  margin: 0.25rem 0 0;
-  padding: 0.25rem 0.7rem;
-  border-radius: 999px;
-  background: var(--magenta-tint);
-  color: var(--brand-magenta-deep);
+  margin: 0.45rem 0 0;
+  color: rgba(255, 255, 255, 0.72);
   font-size: 0.78rem;
-  font-weight: 600;
+  font-weight: 500;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
-/* keeps card heights even when there's no qualification */
-.member-qualification.is-empty {
-  visibility: hidden;
-}
-
-.member-card-overlay {
-  position: absolute;
-  transform-style: preserve-3d;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  padding: 0.9rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.4rem;
-  color: var(--brand-magenta);
-  font-size: 0.88rem;
-  font-weight: 600;
-  opacity: 0;
-  transform: translateY(6px);
-  transition: opacity 0.25s, transform 0.25s;
-}
-
-.member-card-overlay svg {
-  width: 16px;
-  height: 16px;
-  transition: transform 0.25s;
-}
-
-.member-card:hover .member-card-overlay,
-.member-card:focus-visible .member-card-overlay {
-  opacity: 1;
-  transform: none;
-}
-
-.member-card:hover .member-card-overlay svg {
-  transform: translateX(4px);
+.member-card:focus-visible .card-face {
+  outline: 3px solid rgba(209, 18, 117, 0.6);
+  outline-offset: -3px;
 }
 
 /* Loading / empty / error states inside the grids */
@@ -970,14 +965,11 @@
 }
 
 .member-card.skeleton {
-  overflow: hidden;
   cursor: default;
-  height: 260px;
   pointer-events: none;
-}
-
-.member-card.skeleton .member-card-bg {
-  background: linear-gradient(135deg, #e9e8f3, #f3eef6);
+  overflow: hidden;
+  clip-path: polygon(0 0, 82% 0, 100% 9%, 100% 100%, 0 100%);
+  background: linear-gradient(160deg, #e9e8f3, #f3eef6);
 }
 
 .member-card.skeleton::after {
@@ -1576,6 +1568,14 @@
   .cta-actions a { width: 100%; }
   .cta-actions { width: 100%; flex-direction: column; }
   .news-grid { grid-template-columns: 1fr; }
+  /* two portrait cards per row on phones */
+  .members-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 1rem; }
+  .office-row { gap: 1.25rem 1rem; }
+  .office-row .member-card { width: calc(50% - 0.5rem); }
+  .office-row.is-president .member-card { width: 70%; }
+  .member-name { font-size: 0.85rem; }
+  .card-info { padding: 2.25rem 0.65rem 0.7rem; }
+  .member-designation { font-size: 0.6rem; }
   .modal-body-premium { padding: 22px 20px; }
 }
 
