@@ -169,26 +169,6 @@
   transform: translateY(-2px);
 }
 
-.btn-brand-ghost {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.85rem 1.75rem;
-  border-radius: 999px;
-  border: 1.5px solid rgba(255, 255, 255, 0.55);
-  color: #fff;
-  font-size: 1rem;
-  font-weight: 600;
-  transition: background 0.2s, border-color 0.2s, transform 0.2s;
-}
-
-.btn-brand-ghost:hover {
-  background: rgba(255, 255, 255, 0.12);
-  border-color: #fff;
-  transform: translateY(-2px);
-}
-
-.btn-brand-ghost:focus-visible,
 .btn-brand:focus-visible,
 .btn-brand-outline:focus-visible,
 .nav-links a:focus-visible,
@@ -536,47 +516,6 @@
   background: linear-gradient(100deg, transparent 30%, rgba(238, 237, 246, 0.9) 50%, transparent 70%);
   background-size: 200% 100%;
   animation: shimmer 1.4s infinite;
-}
-
-/* ---------- Members call-to-action band ---------- */
-.cta-band {
-  padding: 0 1.5rem 5rem;
-  background: var(--surface);
-}
-
-.cta-inner {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 2.5rem 3rem;
-  border-radius: 24px;
-  background:
-    radial-gradient(circle at 92% 10%, rgba(209, 18, 117, 0.55) 0%, transparent 45%),
-    linear-gradient(135deg, var(--brand-navy) 0%, var(--brand-violet) 100%);
-  color: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 1.5rem 2rem;
-  box-shadow: 0 20px 44px rgba(40, 30, 93, 0.22);
-}
-
-.cta-inner h2 {
-  margin: 0 0 0.4rem;
-  font-size: 1.6rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-}
-
-.cta-inner p {
-  margin: 0;
-  color: rgba(255, 255, 255, 0.8);
-}
-
-.cta-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
 }
 
 /* ---------- Directory ---------- */
@@ -1542,8 +1481,6 @@
   .nav-links a { padding: 0.45rem 0.6rem; font-size: 0.9rem; }
   .nav-logo { font-size: 1.05rem; }
   .news-section { padding: 3.5rem 1rem 4rem; }
-  .cta-band { padding: 0 1rem 4rem; }
-  .cta-inner { padding: 2rem 1.5rem; }
   .page-banner-inner { padding: 2.5rem 1.25rem 2.25rem; }
 
   .hero-inner {
@@ -1564,9 +1501,7 @@
 @media (max-width: 500px) {
   .info-grid-modern { grid-template-columns: 1fr; }
   .hero-actions { flex-direction: column; }
-  .hero-actions a,
-  .cta-actions a { width: 100%; }
-  .cta-actions { width: 100%; flex-direction: column; }
+  .hero-actions a { width: 100%; }
   .news-grid { grid-template-columns: 1fr; }
   /* two portrait cards per row on phones */
   .members-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 1rem; }
