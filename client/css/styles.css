@@ -1886,3 +1886,17 @@ textarea.form-control {
   background: #fdf0f6;
   color: #b20f63;
 }
+
+/* Member page header: buttons wrap onto their own row instead of squeezing the name */
+.detail-header {
+  flex-wrap: wrap;
+}
+
+.detail-header .detail-info {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.detail-actions {
+  flex-wrap: wrap;
+}

@@ -17,7 +17,67 @@ function formatLongDate(value) {
   return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
 }
 
+/**
+ * Member login session (separate from the admin login).
+ */
+const MemberSession = {
+  KEY: 'apmkd_member_token',
+  NAME: 'apmkd_member',
+  token() {
+    return localStorage.getItem(this.KEY);
+  },
+  member() {
+    try {
+      return JSON.parse(localStorage.getItem(this.NAME) || 'null');
+    } catch {
+      return null;
+    }
+  },
+  isLoggedIn() {
+    return !!this.token();
+  },
+  save(token, member) {
+    localStorage.setItem(this.KEY, token);
+    localStorage.setItem(this.NAME, JSON.stringify(member || {}));
+  },
+  clear() {
+    localStorage.removeItem(this.KEY);
+    localStorage.removeItem(this.NAME);
+  },
+  /** fetch() with the member token; clears the session on 401 */
+  async request(url, options = {}) {
+    const res = await fetch(url, {
+      ...options,
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${this.token()}`,
+        ...(options.headers || {}),
+      },
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 401) this.clear();
+    if (!res.ok || data.success === false) {
+      const err = new Error(data.message || 'Something went wrong. Please try again.');
+      err.status = res.status;
+      throw err;
+    }
+    return data;
+  },
+};
+
 document.addEventListener('DOMContentLoaded', () => {
+  // Member Login / My Profile in the menu
+  const nav = document.querySelector('.nav-links');
+  if (nav && !nav.querySelector('.nav-account')) {
+    const onAccountPage = location.pathname.endsWith('/account.html');
+    nav.insertAdjacentHTML(
+      'beforeend',
+      `<a href="account.html" class="nav-account${onAccountPage ? ' active' : ''}"${onAccountPage ? ' aria-current="page"' : ''}>${
+        MemberSession.isLoggedIn() ? 'My Profile' : 'Member Login'
+      }</a>`
+    );
+  }
+
   // Footer year
   const year = document.getElementById('footerYear');
   if (year) year.textContent = new Date().getFullYear();

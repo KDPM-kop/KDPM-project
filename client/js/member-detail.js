@@ -95,6 +95,9 @@
         <button class="btn btn-danger btn-sm" id="rejectBtn">✖ Reject</button>
         <button class="btn btn-outline btn-sm" id="editBtn">✏️ Edit</button>` : `
         <button class="btn btn-outline btn-sm" id="editBtn">✏️ Edit</button>
+        ${m.accountCreatedAt
+          ? '<button class="btn btn-outline btn-sm" id="accountMailBtn" data-kind="reset">🔑 Send Password Reset</button>'
+          : '<button class="btn btn-primary btn-sm" id="accountMailBtn" data-kind="invite">✉️ Send Account Invite</button>'}
         <button class="btn btn-warning btn-sm" id="sendReminderBtn">📧 Send Reminder</button>
         <button class="btn btn-danger btn-sm" id="deleteMemberBtn">🗑️ Delete</button>`}
       </div>
@@ -107,6 +110,7 @@
       document.getElementById('rejectBtn').addEventListener('click', rejectMember);
     } else {
       document.getElementById('sendReminderBtn').addEventListener('click', sendReminder);
+      document.getElementById('accountMailBtn').addEventListener('click', sendAccountMail);
       document.getElementById('deleteMemberBtn').addEventListener('click', deleteMember);
     }
 
@@ -130,6 +134,13 @@
         ['Days Remaining', `<span style="color: ${daysColor};">${escapeHTML(daysText)}</span>`],
         ['Source', { google_sheet: '📋 Google Sheet', website: '🌐 Website Sign-up' }[m.source] || '✍️ Added by admin'],
         ['Last Reminder Sent', m.lastReminderSent ? formatDate(m.lastReminderSent) : '— Never'],
+        ['Member Account', m.accountCreatedAt
+          ? `✅ Active since ${formatDate(m.accountCreatedAt)}`
+          : isPending
+            ? 'Invite is sent on approval'
+            : m.accountInviteSentAt
+              ? `✉️ Invited ${formatDate(m.accountInviteSentAt)} — not created yet`
+              : 'Not invited yet'],
       ],
     });
 
@@ -191,6 +202,27 @@
       loadMember(); // Reload to update lastReminderSent
     } catch (error) {
       showToast('Failed: ' + error.message, 'error');
+    }
+  }
+
+  // Account invite (no account yet) or password reset (has an account)
+  async function sendAccountMail(e) {
+    const btn = e.currentTarget;
+    const kind = btn.dataset.kind;
+    const ok = confirm(
+      kind === 'invite'
+        ? `Email ${memberData.email} a link to create their member account?`
+        : `Email ${memberData.email} a link to reset their password?`
+    );
+    if (!ok) return;
+    btn.disabled = true;
+    try {
+      const data = await AuthService.apiRequest(`/members/${memberId}/send-${kind}`, { method: 'POST' });
+      showToast(data.message, 'success');
+      loadMember();
+    } catch (error) {
+      showToast(error.message, 'error');
+      btn.disabled = false;
     }
   }
 

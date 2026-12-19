@@ -18,10 +18,25 @@ const isPlaceholder = (val) =>
 let allMembers = [];
 let orderedMembers = [];
 
+// Profiles are private: logged-in members get the details, visitors only
+// the card fronts (the public feed doesn't contain the details at all)
+const canViewProfiles = () => MemberSession.isLoggedIn();
+
 async function fetchMembers() {
   try {
-    const res = await fetch('/api/public/members');
-    const data = await res.json();
+    let data;
+    if (canViewProfiles()) {
+      try {
+        data = await MemberSession.request('/api/account/members');
+      } catch (err) {
+        if (err.status !== 401) throw err;
+        data = null; // session expired: fall back to the public view
+      }
+    }
+    if (!data) {
+      const res = await fetch('/api/public/members');
+      data = await res.json();
+    }
 
     if (data.success) {
       allMembers = data.data;
@@ -122,7 +137,8 @@ function renderDirectory(members) {
   orderedMembers = sections.flatMap((s) => s.members);
 
   container.querySelectorAll('.member-card').forEach((card) => {
-    const open = () => openShowcase(card.dataset.id, card);
+    const open = () =>
+      canViewProfiles() ? openShowcase(card.dataset.id, card) : openLoginPrompt(card);
     card.addEventListener('click', open);
     card.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
@@ -211,6 +227,43 @@ function getInitials(name) {
   return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
 }
 
+
+// ---------- Visitors: "log in to view profiles" ----------
+
+let promptReturnFocus = null;
+
+function openLoginPrompt(fromCard) {
+  const prompt = document.getElementById('loginPrompt');
+  promptReturnFocus = fromCard || null;
+  prompt.classList.add('open');
+  prompt.setAttribute('aria-hidden', 'false');
+  setTimeout(() => prompt.querySelector('.btn-brand').focus({ preventScroll: true }), 50);
+}
+
+function closeLoginPrompt() {
+  const prompt = document.getElementById('loginPrompt');
+  prompt.classList.remove('open');
+  prompt.setAttribute('aria-hidden', 'true');
+  if (promptReturnFocus) promptReturnFocus.focus({ preventScroll: true });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const note = document.getElementById('directoryNote');
+  if (note && !canViewProfiles()) {
+    note.innerHTML = 'Members can <a href="account.html">log in</a> to view full profiles.';
+  }
+
+  const prompt = document.getElementById('loginPrompt');
+  if (!prompt) return;
+  prompt.addEventListener('click', (e) => {
+    if (e.target === prompt || e.target.closest('[data-close-prompt]')) closeLoginPrompt();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && prompt.classList.contains('open')) closeLoginPrompt();
+  });
+  // Become a Member opens the join panel
+  prompt.querySelector('[data-open-join]')?.addEventListener('click', closeLoginPrompt);
+});
 
 // ---------- Card hover: 3D tilt that follows the pointer ----------
 

@@ -1522,3 +1522,98 @@
     animation-duration: 0.01ms !important;
   }
 }
+
+/* ---------- Members page: login prompt for visitors ---------- */
+.page-banner-note {
+  margin-top: 0.75rem !important;
+  font-size: 0.92rem !important;
+}
+
+.page-banner-note:empty {
+  display: none;
+}
+
+.page-banner-note a {
+  color: var(--brand-magenta);
+  font-weight: 700;
+}
+
+.login-prompt {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(14, 10, 36, 0.6);
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s, visibility 0.25s;
+}
+
+.login-prompt.open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.login-prompt-box {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  padding: 2.25rem 2rem 2rem;
+  border-radius: 22px;
+  background: #fff;
+  text-align: center;
+  box-shadow: 0 30px 70px rgba(15, 12, 40, 0.35);
+  transform: translateY(12px) scale(0.98);
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.login-prompt.open .login-prompt-box {
+  transform: none;
+}
+
+.login-prompt-close {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 50%;
+  background: var(--navy-tint);
+  color: var(--brand-navy);
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.login-prompt-icon {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 1rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--magenta-tint);
+  font-size: 28px;
+}
+
+.login-prompt h2 {
+  margin: 0 0 0.5rem;
+  color: var(--brand-navy);
+  font-size: 1.4rem;
+  font-weight: 800;
+}
+
+.login-prompt p {
+  margin: 0 0 1.5rem;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.login-prompt-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}

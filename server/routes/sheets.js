@@ -8,6 +8,7 @@ const {
 } = require('../config/googleSheets');
 const { formatDoctorName } = require('../utils/formatName');
 const { assignMissingMembershipNumbers } = require('../services/membershipNumbers');
+const { inviteMembers } = require('../services/accounts');
 const router = express.Router();
 
 router.use(authMiddleware);
@@ -181,6 +182,7 @@ router.post('/sync', async (req, res) => {
     let unverified = 0;
     const errorDetails = [];
     const processedMemberIds = []; // Track IDs of members present in the sheet
+    const newMemberIds = []; // became members in this import: get an account invite
 
     // Collect every email/phone that appears anywhere in the sheet — verified or
     // not, valid or not — so a member is only deleted when their row is truly gone.
@@ -240,6 +242,7 @@ router.post('/sync', async (req, res) => {
             { $set: { ...memberData, source: 'google_sheet', approvalStatus: 'approved' } }
           );
           processedMemberIds.push(existing._id);
+          if (existing.approvalStatus === 'pending') newMemberIds.push(existing._id);
           skipped++;
           continue;
         }
@@ -268,6 +271,7 @@ router.post('/sync', async (req, res) => {
 
         await member.save();
         processedMemberIds.push(member._id);
+        newMemberIds.push(member._id);
         imported++;
       } catch (rowError) {
         errors++;
@@ -281,6 +285,13 @@ router.post('/sync', async (req, res) => {
     // Rows that approved an existing pending application were saved with
     // updateOne (no save hook), so number them here
     await assignMissingMembershipNumbers();
+
+    // Welcome + "create your account" email for everyone who became a
+    // member in this import (best effort; the admin can resend per member)
+    const toInvite = newMemberIds.length
+      ? await Member.find({ _id: { $in: newMemberIds } })
+      : [];
+    const invited = await inviteMembers(toInvite, req);
 
     // --- DELETION LOGIC ---
     // Remove google_sheet members whose email AND phone no longer appear in any
@@ -301,10 +312,11 @@ router.post('/sync', async (req, res) => {
 
     res.json({
       success: true,
-      message: `Sync complete. Imported: ${imported}, Updated: ${skipped}, Deleted: ${deletedCount}, Unverified (skipped): ${unverified}, Errors: ${errors}`,
+      message: `Sync complete. Imported: ${imported}, Updated: ${skipped}, Deleted: ${deletedCount}, Unverified (skipped): ${unverified}, Errors: ${errors}, Account invites sent: ${invited}`,
       data: {
         imported,
         updated: skipped, // Returning skipped as updated for clarity
+        invited,
         deleted: deletedCount,
         unverified,
         errors,

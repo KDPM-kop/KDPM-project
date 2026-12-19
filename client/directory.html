@@ -40,6 +40,7 @@
         <span class="hero-eyebrow">Member Directory</span>
         <h1>Our Distinguished Members</h1>
         <p>Meet the pathologists and microbiologists of Kolhapur district.</p>
+        <p class="page-banner-note" id="directoryNote"></p>
       </div>
     </header>
 
@@ -54,6 +55,20 @@
         </div>
       </div>
     </section>
+
+    <!-- Visitors: profiles need a member login -->
+    <div class="login-prompt" id="loginPrompt" role="dialog" aria-modal="true" aria-labelledby="loginPromptTitle" aria-hidden="true">
+      <div class="login-prompt-box">
+        <button type="button" class="login-prompt-close" data-close-prompt aria-label="Close">&times;</button>
+        <div class="login-prompt-icon" aria-hidden="true">🔒</div>
+        <h2 id="loginPromptTitle">Member profiles are private</h2>
+        <p>Log in with your member account to view profiles of other members.</p>
+        <div class="login-prompt-actions">
+          <a href="account.html" class="btn-brand">Member Login</a>
+          <a href="#join" data-open-join class="btn-brand-outline">Become a Member</a>
+        </div>
+      </div>
+    </div>
 
     <!-- Member profile (full-screen showcase) -->
     <div class="showcase" id="memberShowcase" role="dialog" aria-modal="true" aria-labelledby="showcaseName" aria-hidden="true">

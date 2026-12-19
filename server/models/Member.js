@@ -133,6 +133,39 @@ const memberSchema = new mongoose.Schema(
       type: String,
       default: '',
     },
+    // ---- Member account (login) ----
+    // bcrypt hash; empty until the member sets a password from their invite
+    passwordHash: {
+      type: String,
+      default: '',
+      select: false,
+    },
+    accountCreatedAt: {
+      type: Date,
+      default: null,
+    },
+    // One-time link codes are stored hashed (sha256); the email holds the
+    // plain code. 'invite' sets the first password, 'reset' replaces it.
+    accountToken: {
+      type: String,
+      default: '',
+      select: false,
+    },
+    accountTokenType: {
+      type: String,
+      enum: ['', 'invite', 'reset'],
+      default: '',
+      select: false,
+    },
+    accountTokenExpires: {
+      type: Date,
+      default: null,
+      select: false,
+    },
+    accountInviteSentAt: {
+      type: Date,
+      default: null,
+    },
     lastReminderSent: {
       type: Date,
       default: null,

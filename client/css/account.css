@@ -1,0 +1,303 @@
+/* Member account page (account.html) — uses the site's brand variables */
+
+.account-section {
+  flex: 1;
+  padding: 3rem 1.25rem 5rem;
+  background: var(--surface);
+}
+
+.account-card {
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 2rem;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 0 16px 40px rgba(40, 30, 93, 0.08);
+}
+
+.account-loading {
+  color: var(--muted);
+  text-align: center;
+}
+
+.account-lead {
+  margin: 0 0 1.25rem;
+  color: var(--ink-soft);
+  line-height: 1.6;
+}
+
+.account-field {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 1rem;
+}
+
+.account-field label {
+  margin-bottom: 0.35rem;
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.account-field input {
+  padding: 0.75rem 0.9rem;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  font: 0.95rem 'Inter', sans-serif;
+  color: var(--ink);
+  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+}
+
+.account-field input:focus {
+  outline: none;
+  border-color: var(--brand-navy);
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(40, 30, 93, 0.1);
+}
+
+.account-field input[readonly] {
+  color: var(--muted);
+}
+
+.account-field small {
+  margin-top: 0.3rem;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.account-error,
+.account-success {
+  display: none;
+  margin: 0 0 1rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.account-error {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.account-success {
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.account-error.show,
+.account-success.show {
+  display: block;
+}
+
+.account-submit {
+  width: 100%;
+}
+
+.account-links {
+  margin-top: 1rem;
+  text-align: center;
+  font-size: 0.9rem;
+}
+
+.account-links a {
+  color: var(--brand-navy);
+  font-weight: 600;
+}
+
+.account-links a:hover {
+  color: var(--brand-magenta);
+}
+
+.account-help {
+  margin: 1.25rem 0 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.55;
+  text-align: center;
+}
+
+.account-badlink-icon {
+  font-size: 2.25rem;
+  text-align: center;
+  margin-bottom: 0.5rem;
+}
+
+/* ---------- My Profile ---------- */
+.profile-wrap {
+  max-width: 920px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.profile-head {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+  padding: 1.5rem;
+  border-radius: 20px;
+  color: #fff;
+  background:
+    radial-gradient(circle at 92% 0%, rgba(209, 18, 117, 0.55) 0%, transparent 45%),
+    linear-gradient(135deg, var(--brand-navy) 0%, var(--brand-violet) 100%);
+  box-shadow: 0 18px 40px rgba(40, 30, 93, 0.22);
+}
+
+.profile-avatar {
+  width: 84px;
+  height: 84px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.12) center / cover no-repeat;
+  font-size: 1.8rem;
+  font-weight: 800;
+}
+
+.profile-head-text {
+  flex: 1;
+  min-width: 200px;
+}
+
+.profile-head-text h2 {
+  margin: 0 0 0.45rem;
+  font-size: 1.5rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+}
+
+.profile-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.profile-tag {
+  padding: 0.2rem 0.65rem;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.16);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.profile-tag.magenta {
+  background: var(--brand-magenta);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  transform: skewX(-10deg);
+}
+
+.profile-email {
+  margin: 0.5rem 0 0;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 0.9rem;
+}
+
+.profile-head-actions {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.profile-head-actions .btn-brand-outline {
+  background: transparent;
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.6);
+  padding: 0.6rem 1.2rem;
+  font-size: 0.9rem;
+}
+
+.profile-head-actions .btn-brand-outline:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: #fff;
+}
+
+.profile-card {
+  padding: 1.5rem 1.75rem 1.75rem;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 0 8px 24px rgba(40, 30, 93, 0.05);
+}
+
+.profile-card h3 {
+  margin: 0 0 0.35rem;
+  color: var(--brand-navy);
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.profile-card-note {
+  margin: 0 0 1.25rem;
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+
+.profile-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 1rem 1.5rem;
+  margin: 0;
+}
+
+.profile-facts div {
+  padding-left: 0.8rem;
+  border-left: 2px solid var(--line);
+}
+
+.profile-facts dt {
+  color: #94a3b8;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.profile-facts dd {
+  margin: 0.15rem 0 0;
+  color: var(--ink);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.profile-password-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 1rem;
+}
+
+/* the shared member form inside the public page */
+.profile-card .form-section-title {
+  color: var(--brand-navy);
+}
+
+.profile-card .form-control:focus {
+  border-color: var(--brand-navy);
+}
+
+@media (max-width: 640px) {
+  .account-card,
+  .profile-card {
+    padding: 1.5rem 1.15rem;
+  }
+
+  .profile-password-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .profile-head-actions {
+    width: 100%;
+  }
+}

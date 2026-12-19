@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>APMKD - Member Account</title>
+    <meta name="description" content="APMKD member account: log in and manage your profile." />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/styles.css" />
+    <link rel="stylesheet" href="css/home.css" />
+    <link rel="stylesheet" href="css/join.css" />
+    <link rel="stylesheet" href="css/account.css" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚕️</text></svg>">
+  </head>
+  <body class="home-body">
+    <!-- Navbar -->
+    <nav class="public-nav">
+      <div class="nav-container">
+        <a href="index.html" class="nav-logo" aria-label="APMKD home">
+          <span class="nav-logo-mark">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
+            </svg>
+          </span>
+          APMKD
+        </a>
+        <div class="nav-links">
+          <a href="index.html">Home</a>
+          <a href="index.html#news">News</a>
+          <a href="directory.html">Members</a>
+        </div>
+      </div>
+    </nav>
+
+
+    <header class="page-banner">
+      <div class="page-banner-inner">
+        <span class="hero-eyebrow">Member Account</span>
+        <h1 id="accountTitle">Member Login</h1>
+        <p id="accountSubtitle">Log in to update your profile and view other members.</p>
+      </div>
+    </header>
+
+    <main class="account-section">
+      <!-- Loading -->
+      <div class="account-card" data-view="loading">
+        <div class="account-loading">Loading…</div>
+      </div>
+
+      <!-- Log in -->
+      <form class="account-card" data-view="login" hidden novalidate>
+        <div class="account-field">
+          <label for="loginEmail">Email</label>
+          <input id="loginEmail" type="email" autocomplete="email" required>
+        </div>
+        <div class="account-field">
+          <label for="loginPassword">Password</label>
+          <input id="loginPassword" type="password" autocomplete="current-password" required>
+        </div>
+        <div class="account-error" role="alert"></div>
+        <button type="submit" class="btn-brand account-submit">Log in</button>
+        <div class="account-links">
+          <a href="#" data-goto="forgot">Forgot password?</a>
+        </div>
+        <p class="account-help">New member? Use the “Create your account” link in your welcome email. Didn’t get it? Ask the association to resend your account invite.</p>
+      </form>
+
+      <!-- Forgot password -->
+      <form class="account-card" data-view="forgot" hidden novalidate>
+        <p class="account-lead">Enter your member email and we’ll send you a link to choose a new password.</p>
+        <div class="account-field">
+          <label for="forgotEmail">Email</label>
+          <input id="forgotEmail" type="email" autocomplete="email" required>
+        </div>
+        <div class="account-error" role="alert"></div>
+        <div class="account-success" role="status"></div>
+        <button type="submit" class="btn-brand account-submit">Send reset link</button>
+        <div class="account-links">
+          <a href="#" data-goto="login">← Back to log in</a>
+        </div>
+      </form>
+
+      <!-- Create account (invite) / choose new password (reset) -->
+      <form class="account-card" data-view="password" hidden novalidate>
+        <p class="account-lead" id="passwordLead"></p>
+        <div class="account-field">
+          <label for="pwEmail">Your login email</label>
+          <input id="pwEmail" type="email" readonly>
+        </div>
+        <div class="account-field">
+          <label for="pwNew">Choose a password</label>
+          <input id="pwNew" type="password" autocomplete="new-password" minlength="8" required>
+          <small>At least 8 characters.</small>
+        </div>
+        <div class="account-field">
+          <label for="pwConfirm">Repeat password</label>
+          <input id="pwConfirm" type="password" autocomplete="new-password" required>
+        </div>
+        <div class="account-error" role="alert"></div>
+        <button type="submit" class="btn-brand account-submit" id="pwSubmit">Create account</button>
+      </form>
+
+      <!-- Link problem -->
+      <div class="account-card" data-view="badlink" hidden>
+        <div class="account-badlink-icon" aria-hidden="true">⏳</div>
+        <p class="account-lead" id="badLinkText"></p>
+        <div class="account-links">
+          <a href="account.html">Go to member log in</a>
+        </div>
+      </div>
+
+      <!-- My Profile -->
+      <div class="profile-wrap" data-view="profile" hidden>
+        <section class="profile-head">
+          <div class="profile-avatar" id="profileAvatar"></div>
+          <div class="profile-head-text">
+            <h2 id="profileName"></h2>
+            <div class="profile-tags" id="profileTags"></div>
+            <p class="profile-email" id="profileEmail"></p>
+          </div>
+          <div class="profile-head-actions">
+            <a href="directory.html" class="btn-brand-outline">Member Directory</a>
+            <button type="button" class="btn-brand-outline" id="logoutBtn">Log out</button>
+          </div>
+        </section>
+
+        <section class="profile-card">
+          <h3>Membership</h3>
+          <p class="profile-card-note">Set by the association. Contact the office if anything here needs changing.</p>
+          <dl class="profile-facts" id="profileFacts"></dl>
+        </section>
+
+        <form class="profile-card" id="profileForm" novalidate>
+          <h3>Your Profile</h3>
+          <p class="profile-card-note">Changes appear on the member directory as soon as you save. Your phone number and date of birth are never shown to other members.</p>
+          <div id="profileFields"></div>
+          <div class="form-actions">
+            <button type="submit" class="btn-brand" id="profileSave">Save changes</button>
+          </div>
+        </form>
+
+        <form class="profile-card" id="passwordForm" novalidate>
+          <h3>Change Password</h3>
+          <div class="profile-password-grid">
+            <div class="account-field">
+              <label for="curPassword">Current password</label>
+              <input id="curPassword" type="password" autocomplete="current-password" required>
+            </div>
+            <div class="account-field">
+              <label for="newPassword">New password</label>
+              <input id="newPassword" type="password" autocomplete="new-password" minlength="8" required>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn-brand-outline">Change password</button>
+          </div>
+        </form>
+      </div>
+    </main>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Footer -->
+    <footer class="public-footer">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <strong>APMKD</strong>
+          <p>Association of Pathologists &amp; Microbiologists Kolhapur District</p>
+          <p>Soc. Regn. No. : Kolhapur / 0001034 / 2025</p>
+        </div>
+        <div class="footer-contact">
+          <p>C. S. No. 511 / K / 2 A, G - 3 Arihant Towers,</p>
+          <p>Station Road, Kolhapur.</p>
+        </div>
+        <nav class="footer-links" aria-label="Footer">
+          <a href="directory.html">Members</a>
+          <a href="#join" data-open-join>Become a Member</a>
+          <a href="login.html" id="footerAdminLink">Admin Login</a>
+        </nav>
+      </div>
+      <div class="footer-bottom">&copy; <span id="footerYear">2026</span> APMKD. All rights reserved.</div>
+    </footer>
+
+    <script src="js/public.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/member-form.js"></script>
+    <script src="js/account.js"></script>
+    <script src="js/join.js"></script>
+  </body>
+</html>

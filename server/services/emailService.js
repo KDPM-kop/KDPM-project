@@ -154,26 +154,55 @@ const sendRenewalConfirmation = async (member) => {
   });
 };
 
+// Big call-to-action button (works in most email clients)
+const button = (href, label) => `
+  <div style="text-align: center; margin: 26px 0 18px;">
+    <a href="${escapeHtml(href)}" style="display: inline-block; background: ${MAGENTA}; color: #ffffff; text-decoration: none; padding: 14px 30px; border-radius: 999px; font-weight: 700; font-size: 15px;">${label}</a>
+  </div>
+  <p style="color: #94a3b8; font-size: 12px; line-height: 1.6; margin: 0 0 6px;">If the button doesn't work, copy this link into your browser:<br>
+    <a href="${escapeHtml(href)}" style="color: ${NAVY}; word-break: break-all;">${escapeHtml(href)}</a></p>`;
+
 /**
- * Welcome email when a website application is approved
+ * "You are now a member — create your account" (sent on approval, and when
+ * the admin resends it). `welcome: false` drops the welcome wording.
  */
-const sendApprovalEmail = async (member) => {
+const sendAccountInvite = async (member, link, { welcome = true, days = 7 } = {}) => {
   const validity =
     member.membershipType === 'Lifetime Membership'
       ? 'Your membership type is <strong>Lifetime Membership</strong>.'
-      : `Your membership is valid until <strong>${longDate(member.membershipEndDate)}</strong>.`;
-  const html = layout({
-    heading: 'Welcome to APMKD!',
-    body:
-      greeting(member) +
-      para(`Your membership application has been approved${member.membershipNumber ? `. Your membership number is <strong>${member.membershipNumber}</strong>` : ''}. You are now listed in the APMKD member directory.`) +
-      para(validity),
-  });
+      : member.membershipEndDate
+        ? `Your membership is valid until <strong>${longDate(member.membershipEndDate)}</strong>.`
+        : '';
+  const body =
+    greeting(member) +
+    (welcome
+      ? para(`You are now a member of <strong>APMKD</strong>${member.membershipNumber ? ` — your membership number is <strong>${member.membershipNumber}</strong>` : ''}. ${validity}`)
+      : '') +
+    para('Create your member account to log in, keep your profile up to date and view other members’ profiles in the member directory.') +
+    button(link, 'Create your account') +
+    para(`<span style="font-size: 13px; color: #94a3b8;">This link works once and expires in ${days} days. Your login email will be <strong>${escapeHtml(member.email)}</strong>.</span>`);
 
   return sendEmail({
     to: member.email,
-    subject: 'Membership Approved - APMKD',
-    html,
+    subject: welcome ? 'Welcome to APMKD — create your account' : 'Create your APMKD member account',
+    html: layout({ heading: welcome ? 'Welcome to APMKD!' : 'Create your member account', body }),
+  });
+};
+
+/**
+ * Password reset link
+ */
+const sendPasswordReset = async (member, link, { hours = 2 } = {}) => {
+  const body =
+    greeting(member) +
+    para('We received a request to reset the password of your APMKD member account.') +
+    button(link, 'Choose a new password') +
+    para(`<span style="font-size: 13px; color: #94a3b8;">This link works once and expires in ${hours} hours. If you didn’t ask for this, you can ignore this email — your password stays the same.</span>`);
+
+  return sendEmail({
+    to: member.email,
+    subject: 'Reset your APMKD password',
+    html: layout({ heading: 'Reset your password', body }),
   });
 };
 
@@ -207,5 +236,6 @@ module.exports = {
   sendExpiredNotification,
   sendRenewalConfirmation,
   sendManualReminder,
-  sendApprovalEmail,
+  sendAccountInvite,
+  sendPasswordReset,
 };

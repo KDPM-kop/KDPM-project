@@ -2,36 +2,14 @@ const express = require('express');
 const Member = require('../models/Member');
 const authMiddleware = require('../middleware/auth');
 const { exportToCSV } = require('../utils/csvExport');
-const { DESIGNATIONS, DEFAULT_DESIGNATION } = require('../config/designations');
+const { DESIGNATIONS } = require('../config/designations');
+const { readMemberInput } = require('../utils/memberInput');
 const {
   sendManualReminder,
-  sendApprovalEmail,
 } = require('../services/emailService');
+const { sendInvite, sendReset } = require('../services/accounts');
 const router = express.Router();
 
-// Editable text fields and their maximum lengths (admin form)
-const TEXT_FIELDS = {
-  fullName: 200,
-  email: 200,
-  phone: 20,
-  gender: 20,
-  dob: 30,
-  address: 500,
-  qualification: 200,
-  specialization: 200,
-  mmcNumber: 50,
-  jobTitle: 200,
-  primaryAssociation: 300,
-  labAttachments: 500,
-  customRole: 100,
-  specialInterests: 1000,
-  hobbies: 1000,
-  notes: 2000,
-};
-const GENDERS = ['Male', 'Female', 'Other'];
-const MEMBERSHIP_TYPES = ['Lifetime Membership', 'Temporary Membership'];
-const IMAGE_DATA_URL = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
-const MAX_IMAGE_CHARS = 1.5 * 1024 * 1024;
 const SORTABLE = ['createdAt', 'fullName', 'email', 'membershipNumber', 'membershipStatus', 'membershipEndDate', 'designation'];
 
 const escapeRegex = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -244,97 +222,6 @@ router.get('/:id', async (req, res) => {
 });
 
 /**
- * Read and check the member fields sent by the admin form. Add and Edit use
- * this same function, so both accept exactly the same fields.
- * Returns { data } with the fields to save, or { status, error }.
- */
-async function readMemberInput(body, existing = null) {
-  const data = {};
-  const str = (v) => (typeof v === 'string' ? v.trim() : v == null ? '' : String(v).trim());
-
-  for (const [field, max] of Object.entries(TEXT_FIELDS)) {
-    if (body[field] === undefined) continue;
-    const value = str(body[field]);
-    if (value.length > max) {
-      return { status: 400, error: `${field} is too long (max ${max} characters).` };
-    }
-    data[field] = value;
-  }
-
-  // required on add, and can't be blanked on edit
-  for (const [field, label] of [['fullName', 'Full name'], ['email', 'Email'], ['phone', 'Phone']]) {
-    if ((existing ? data[field] === '' : !data[field])) {
-      return { status: 400, error: `${label} is required.` };
-    }
-  }
-  if (data.email) {
-    data.email = data.email.toLowerCase();
-    if (!/^\S+@\S+\.\S+$/.test(data.email)) return { status: 400, error: 'Please enter a valid email.' };
-  }
-
-  if (data.gender && !GENDERS.includes(data.gender) && data.gender !== existing?.gender) {
-    return { status: 400, error: `Gender must be one of: ${GENDERS.join(', ')}.` };
-  }
-
-  if (body.designation !== undefined) {
-    data.designation = str(body.designation) || DEFAULT_DESIGNATION;
-    if (!DESIGNATIONS.includes(data.designation)) {
-      return { status: 400, error: `Designation must be one of: ${DESIGNATIONS.join(', ')}.` };
-    }
-  }
-
-  if (body.membershipType !== undefined) {
-    if (!MEMBERSHIP_TYPES.includes(body.membershipType)) {
-      return { status: 400, error: `Membership type must be one of: ${MEMBERSHIP_TYPES.join(', ')}.` };
-    }
-    data.membershipType = body.membershipType;
-  }
-
-  for (const field of ['membershipStartDate', 'membershipEndDate']) {
-    if (body[field] === undefined || body[field] === '') continue;
-    const d = new Date(body[field]);
-    if (Number.isNaN(d.getTime())) return { status: 400, error: `Invalid ${field}.` };
-    data[field] = d;
-  }
-
-  // Membership number: blank = automatic (add) / unchanged (edit)
-  if (body.membershipNumber !== undefined && body.membershipNumber !== '' && body.membershipNumber !== null) {
-    const n = Number(body.membershipNumber);
-    if (!Number.isInteger(n) || n < 1) {
-      return { status: 400, error: 'Membership number must be a whole number of 1 or more.' };
-    }
-    if (!existing || n !== existing.membershipNumber) {
-      const holder = await Member.findOne({ membershipNumber: n }).select('fullName').lean();
-      if (holder) {
-        return { status: 409, error: `Membership number ${n} already belongs to ${holder.fullName}.` };
-      }
-    }
-    data.membershipNumber = n;
-  }
-
-  // Payment screenshot: a link replaces the current one; anything else is ignored
-  if (body.paymentScreenshot !== undefined) {
-    const link = str(body.paymentScreenshot);
-    if (/^https?:\/\//i.test(link) && link.length <= 2000) data.paymentScreenshot = link;
-  }
-
-  // Profile photo: resized image from the form, or '' to remove
-  if (body.profilePhoto !== undefined) {
-    if (body.profilePhoto === '') {
-      data.profilePhoto = '';
-    } else if (typeof body.profilePhoto !== 'string' || !IMAGE_DATA_URL.test(body.profilePhoto)) {
-      return { status: 400, error: 'Profile photo must be a JPG, PNG or WebP image.' };
-    } else if (body.profilePhoto.length > MAX_IMAGE_CHARS) {
-      return { status: 400, error: 'Profile photo is too large.' };
-    } else {
-      data.profilePhoto = body.profilePhoto;
-    }
-  }
-
-  return { data };
-}
-
-/**
  * POST /api/members
  * Add a member (admin). Approved straight away, so they get a membership
  * number automatically unless one is given.
@@ -362,9 +249,19 @@ router.post('/', async (req, res) => {
     });
     await member.save();
 
+    let invited = true;
+    try {
+      await sendInvite(member, req);
+    } catch (emailErr) {
+      invited = false;
+      console.error('Account invite email failed:', emailErr.message);
+    }
+
     res.status(201).json({
       success: true,
-      message: `Member added${member.membershipNumber ? ` as No. ${member.membershipNumber}` : ''}.`,
+      message:
+        `Member added${member.membershipNumber ? ` as No. ${member.membershipNumber}` : ''}. ` +
+        (invited ? 'Account invite emailed.' : 'The account invite email could not be sent.'),
       data: member,
     });
   } catch (error) {
@@ -475,19 +372,21 @@ router.post('/:id/approve', async (req, res) => {
     await member.save();
 
     // Welcome email is best-effort: approval stands even if email isn't configured
+    // Welcome email with the "create your account" link (best effort:
+    // the approval stands even if email isn't working)
     let emailSent = true;
     try {
-      await sendApprovalEmail(member);
+      await sendInvite(member, req);
     } catch (emailErr) {
       emailSent = false;
-      console.error('Approval email failed:', emailErr.message);
+      console.error('Approval / account invite email failed:', emailErr.message);
     }
 
     res.json({
       success: true,
       message: emailSent
-        ? `${member.fullName} approved and notified by email.`
-        : `${member.fullName} approved (welcome email could not be sent).`,
+        ? `${member.fullName} approved as No. ${member.membershipNumber}. Account invite emailed.`
+        : `${member.fullName} approved as No. ${member.membershipNumber}, but the email could not be sent. Use "Send account invite" on their page later.`,
       data: member,
     });
   } catch (error) {
@@ -495,6 +394,51 @@ router.post('/:id/approve', async (req, res) => {
     res
       .status(500)
       .json({ success: false, message: 'Failed to approve member.' });
+  }
+});
+
+/**
+ * POST /api/members/:id/send-invite
+ * (Re)send the "create your account" email to an approved member who
+ * doesn't have an account yet. A new link replaces any earlier one.
+ */
+router.post('/:id/send-invite', async (req, res) => {
+  try {
+    const member = await Member.findById(req.params.id).select('+passwordHash');
+    if (!member) return res.status(404).json({ success: false, message: 'Member not found.' });
+    if (member.approvalStatus === 'pending') {
+      return res.status(400).json({ success: false, message: 'Approve the application first; the invite is sent on approval.' });
+    }
+    if (member.passwordHash) {
+      return res.status(409).json({
+        success: false,
+        message: `${member.fullName} already has an account. Send a password reset instead.`,
+      });
+    }
+    await sendInvite(member, req, { welcome: false });
+    res.json({ success: true, message: `Account invite sent to ${member.email}.` });
+  } catch (error) {
+    console.error('Send invite error:', error);
+    res.status(500).json({ success: false, message: 'Could not send the invite. Check the email settings.' });
+  }
+});
+
+/**
+ * POST /api/members/:id/send-reset
+ * Email a password reset link to a member who already has an account.
+ */
+router.post('/:id/send-reset', async (req, res) => {
+  try {
+    const member = await Member.findById(req.params.id).select('+passwordHash');
+    if (!member) return res.status(404).json({ success: false, message: 'Member not found.' });
+    if (!member.passwordHash) {
+      return res.status(400).json({ success: false, message: `${member.fullName} has no account yet. Send an account invite instead.` });
+    }
+    await sendReset(member, req);
+    res.json({ success: true, message: `Password reset link sent to ${member.email}.` });
+  } catch (error) {
+    console.error('Send reset error:', error);
+    res.status(500).json({ success: false, message: 'Could not send the email. Check the email settings.' });
   }
 });
 

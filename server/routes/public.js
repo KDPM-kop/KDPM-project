@@ -7,8 +7,8 @@ const router = express.Router();
 
 /**
  * GET /api/public/members
- * Fetch all members for the public directory.
- * Excludes sensitive information like email and phone, and pending applicants.
+ * Public member directory: only what's on the front of a card.
+ * Excludes pending applicants. Details need a member login.
  */
 router.get('/members', async (req, res) => {
   try {
@@ -17,7 +17,9 @@ router.get('/members', async (req, res) => {
       membershipStatus: { $in: ['active', 'pending_renewal'] },
       approvalStatus: { $ne: 'pending' },
     })
-      .select('fullName membershipNumber customRole designation jobTitle qualification specialization address membershipType notes profilePhoto profilePicLink primaryAssociation mmcNumber labAttachments hobbies specialInterests gender')
+      // Card front only: profile details are for logged-in members
+      // (see /api/account/members)
+      .select('fullName membershipNumber designation customRole qualification profilePhoto')
       .sort({ fullName: 1 });
 
     res.json({

@@ -155,6 +155,8 @@
   }
 
   const fab = document.getElementById('joinFab');
+  // Logged-in members are already members: no floating Join button for them
+  if (fab && typeof MemberSession !== 'undefined' && MemberSession.isLoggedIn()) fab.hidden = true;
   const panel = document.getElementById('joinPanel');
   const form = document.getElementById('joinForm');
   const errorBox = document.getElementById('joinError');

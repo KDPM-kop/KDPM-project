@@ -14,6 +14,7 @@ const memberRoutes = require('./routes/members');
 const sheetsRoutes = require('./routes/sheets');
 const publicRoutes = require('./routes/public');
 const newsRoutes = require('./routes/news');
+const accountRoutes = require('./routes/account');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -27,6 +28,7 @@ app.use(cors());
 app.use('/api/public/register', express.json({ limit: '4mb' }));
 app.use('/api/news', express.json({ limit: '4mb' }));
 app.use('/api/members', express.json({ limit: '4mb' })); // profile photos
+app.use('/api/account', express.json({ limit: '4mb' })); // members' own photos
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
@@ -39,6 +41,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/members', memberRoutes);
 app.use('/api/sheets', sheetsRoutes);
 app.use('/api/news', newsRoutes);
+app.use('/api/account', accountRoutes);
 
 // Health check
 app.get('/api/health', (req, res) => {

@@ -56,7 +56,7 @@ const MemberForm = (() => {
       title: 'Photo & Payment',
       icon: '🖼️',
       fields: [
-        { name: 'profilePhoto', label: 'Profile Photo', type: 'photo', hint: 'Shown on the public Members page.' },
+        { name: 'profilePhoto', label: 'Profile Photo', type: 'photo', hint: 'Shown on your card on the Members page.' },
         { name: 'paymentScreenshot', label: 'Payment Screenshot Link', type: 'link',
           placeholder: 'https://…', hint: 'Paste a link to replace the current screenshot.' },
       ],
@@ -67,7 +67,7 @@ const MemberForm = (() => {
       fields: [
         { name: 'specialInterests', label: 'Special Interests', full: true },
         { name: 'hobbies', label: 'Hobbies', full: true },
-        { name: 'notes', label: 'Notes', type: 'textarea', full: true, hint: 'Shown on the public profile as "Additional Information".' },
+        { name: 'notes', label: 'Notes', type: 'textarea', full: true, hint: 'Shown on the member profile as "Additional Information".' },
       ],
     },
   ];
@@ -180,10 +180,24 @@ const MemberForm = (() => {
     }
   }
 
-  /** Render the form fields into `container` ("add" or "edit" mode). */
-  function render(container, mode = 'edit') {
+  // Fields rendered in this container (all, or the `only` list)
+  const fieldsIn = (container) =>
+    container._only ? FIELDS.filter((f) => container._only.includes(f.name)) : FIELDS;
+
+  /**
+   * Render the form fields into `container` ("add" or "edit" mode).
+   * `only` limits the form to some fields (a member editing their profile).
+   */
+  function render(container, mode = 'edit', { only = null } = {}) {
     container.dataset.mode = mode;
-    container.innerHTML = SECTIONS.map(
+    container._only = only;
+    const sections = SECTIONS.map((s) => {
+      const fields = only ? s.fields.filter((f) => only.includes(f.name)) : s.fields;
+      // a section reduced to just the photo is titled for what it holds
+      const title = fields.length === 1 && fields[0].type === 'photo' ? 'Profile Photo' : s.title;
+      return { ...s, title, fields };
+    }).filter((s) => s.fields.length);
+    container.innerHTML = sections.map(
       (s) => `
       <fieldset class="form-section">
         <legend class="form-section-title"><span aria-hidden="true">${s.icon}</span> ${esc(s.title)}</legend>
@@ -206,6 +220,7 @@ const MemberForm = (() => {
 
     // photo upload
     const photo = container.querySelector('#mf_profilePhoto');
+    if (!photo) return fill(container, {});
     const file = photo.querySelector('[data-role="file"]');
     file.addEventListener('change', async () => {
       const f = file.files[0];
@@ -228,6 +243,7 @@ const MemberForm = (() => {
 
   function showPhoto(container, src) {
     const preview = container.querySelector('#mf_profilePhoto [data-role="preview"]');
+    if (!preview) return;
     preview.style.backgroundImage = src ? `url("${src}")` : '';
     preview.textContent = src ? '' : '👤';
     container.querySelector('#mf_profilePhoto [data-role="remove"]').hidden = !src;
@@ -242,7 +258,7 @@ const MemberForm = (() => {
       if (el) el.value = value ?? '';
     };
 
-    for (const f of FIELDS) {
+    for (const f of fieldsIn(container)) {
       if (f.type === 'photo') continue;
       if (f.name === 'dob') {
         const iso = parseDob(m.dob);
@@ -273,7 +289,7 @@ const MemberForm = (() => {
     }
 
     // sensible defaults for a new member
-    if (!m._id) {
+    if (!m._id && container.querySelector('#mf_membershipStartDate')) {
       const today = new Date();
       const nextYear = new Date();
       nextYear.setFullYear(nextYear.getFullYear() + 1);
@@ -292,14 +308,14 @@ const MemberForm = (() => {
   function collect(container) {
     const original = container._original || {};
     const body = {};
-    for (const f of FIELDS) {
+    for (const f of fieldsIn(container)) {
       if (f.type === 'photo') continue;
       const el = container.querySelector(`#mf_${f.name}`);
       body[f.name] = (el.value || '').trim();
     }
 
     for (const name of ['fullName', 'email', 'phone']) {
-      if (!body[name]) {
+      if (name in body && !body[name]) {
         const label = FIELDS.find((f) => f.name === name).label;
         return { error: `${label} is required.`, field: name };
       }
