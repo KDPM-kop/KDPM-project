@@ -20,18 +20,26 @@ let orderedMembers = [];
 
 // Profiles are private: logged-in members get the details, visitors only
 // the card fronts (the public feed doesn't contain the details at all)
-const canViewProfiles = () => MemberSession.isLoggedIn();
+const canViewProfiles = () => MemberSession.canViewProfiles();
 
 async function fetchMembers() {
   try {
     let data;
-    if (canViewProfiles()) {
+    if (MemberSession.isLoggedIn()) {
       try {
         data = await MemberSession.request('/api/account/members');
       } catch (err) {
         if (err.status !== 401) throw err;
-        data = null; // session expired: fall back to the public view
+        data = null; // session expired: fall back below
       }
+    }
+    // A logged-in admin sees profiles too, with the admin login
+    if (!data && MemberSession.adminToken()) {
+      const res = await fetch('/api/account/members', {
+        headers: { Authorization: `Bearer ${MemberSession.adminToken()}` },
+      });
+      if (res.ok) data = await res.json();
+      else if (res.status === 401) localStorage.removeItem('kdpm_token'); // admin session ended
     }
     if (!data) {
       const res = await fetch('/api/public/members');

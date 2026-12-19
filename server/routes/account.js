@@ -228,10 +228,11 @@ router.post('/password', memberAuth, async (req, res) => {
 });
 
 /**
- * GET /api/account/members — directory with profile details, members only.
+ * GET /api/account/members — directory with profile details, for logged-in
+ * members and the admin.
  * Same people as the public page; email, phone and date of birth are never sent.
  */
-router.get('/members', memberAuth, async (req, res) => {
+router.get('/members', memberAuth.orAdmin, async (req, res) => {
   try {
     const members = await Member.find({
       membershipStatus: { $in: ['active', 'pending_renewal'] },

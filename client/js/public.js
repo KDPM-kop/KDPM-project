@@ -44,6 +44,14 @@ const MemberSession = {
     localStorage.removeItem(this.KEY);
     localStorage.removeItem(this.NAME);
   },
+  /** Admin login on this device (the admin can view profiles too) */
+  adminToken() {
+    return localStorage.getItem('kdpm_token');
+  },
+  /** Can this visitor see full profiles? (member or admin logged in) */
+  canViewProfiles() {
+    return this.isLoggedIn() || !!this.adminToken();
+  },
   /** fetch() with the member token; clears the session on 401 */
   async request(url, options = {}) {
     const res = await fetch(url, {

@@ -1900,3 +1900,18 @@ textarea.form-control {
 .detail-actions {
   flex-wrap: wrap;
 }
+
+/* Members list: the whole row opens the member */
+.clickable-row {
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+
+.clickable-row:hover {
+  background: var(--primary-50);
+}
+
+.clickable-row:focus-visible {
+  outline: 2px solid var(--accent-500);
+  outline-offset: -2px;
+}

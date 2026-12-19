@@ -129,6 +129,38 @@
     }
   }
 
+  // Whole row opens the member's page (like the dashboard); the action
+  // buttons inside handle their own clicks
+  const tableBody = document.getElementById('membersTableBody');
+  function openMember(row, newTab) {
+    const url = `member-detail.html?id=${encodeURIComponent(row.dataset.id)}`;
+    if (newTab) window.open(url, '_blank');
+    else window.location.href = url;
+  }
+  tableBody.addEventListener('click', (e) => {
+    const row = e.target.closest('tr.clickable-row');
+    if (!row) return;
+    const btn = e.target.closest('[data-action]');
+    if (btn) {
+      e.stopPropagation();
+      const { id, name } = row.dataset;
+      if (btn.dataset.action === 'edit') openEditModal(id);
+      if (btn.dataset.action === 'approve') approve(id);
+      if (btn.dataset.action === 'remind') sendReminder(id);
+      if (btn.dataset.action === 'delete') openDeleteModal(id, name);
+      return;
+    }
+    openMember(row, e.ctrlKey || e.metaKey);
+  });
+  tableBody.addEventListener('auxclick', (e) => {
+    const row = e.target.closest('tr.clickable-row');
+    if (row && e.button === 1 && !e.target.closest('[data-action]')) openMember(row, true);
+  });
+  tableBody.addEventListener('keydown', (e) => {
+    const row = e.target.closest('tr.clickable-row');
+    if (row && e.target === row && e.key === 'Enter') openMember(row, false);
+  });
+
   function renderMembers(members) {
     const tbody = document.getElementById('membersTableBody');
 
@@ -148,7 +180,7 @@
     tbody.innerHTML = members
       .map(
         (m) => `
-      <tr>
+      <tr class="clickable-row" data-id="${escapeHTML(m._id)}" data-name="${escapeHTML(m.fullName)}" tabindex="0" title="Open ${escapeHTML(m.fullName)}">
         <td class="member-no">${m.membershipNumber ? `#${m.membershipNumber}` : '—'}</td>
         <td>
           <div class="member-info-cell">
@@ -166,12 +198,11 @@
         <td style="font-size: 13px; color: var(--text-muted);">${m.approvalStatus === 'pending' ? '—' : (m.membershipType || '').includes('Lifetime') ? 'Lifetime' : formatDate(m.membershipEndDate)}</td>
         <td>
           <div class="table-actions">
-            <button class="action-btn view" title="View Details" onclick="window.location.href='member-detail.html?id=${m._id}'">👁</button>
-            <button class="action-btn edit" title="Edit" onclick="window.membersPage.openEdit('${m._id}')">✏️</button>
+            <button class="action-btn edit" title="Edit" data-action="edit">✏️</button>
             ${m.approvalStatus === 'pending'
-              ? `<button class="action-btn view" title="Approve" onclick="window.membersPage.approve('${m._id}')">✅</button>`
-              : `<button class="action-btn remind" title="Send Reminder" onclick="window.membersPage.sendReminder('${m._id}')">📧</button>`}
-            <button class="action-btn delete" title="Delete" onclick="window.membersPage.openDelete('${m._id}', '${escapeHTML(m.fullName)}')">🗑️</button>
+              ? '<button class="action-btn view" title="Approve" data-action="approve">✅</button>'
+              : '<button class="action-btn remind" title="Send Reminder" data-action="remind">📧</button>'}
+            <button class="action-btn delete" title="Delete" data-action="delete">🗑️</button>
           </div>
         </td>
       </tr>
