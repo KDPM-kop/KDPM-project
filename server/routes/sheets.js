@@ -8,6 +8,7 @@ const {
 } = require('../config/googleSheets');
 const { formatDoctorName } = require('../utils/formatName');
 const { assignMissingMembershipNumbers } = require('../services/membershipNumbers');
+const { LIFETIME } = require('../config/membership');
 const { inviteMembers } = require('../services/accounts');
 const router = express.Router();
 
@@ -223,12 +224,8 @@ router.post('/sync', async (req, res) => {
         });
 
         if (existing) {
-          // Parse membership type
-          if (memberData.membershipType && memberData.membershipType.toLowerCase().includes('life')) {
-             memberData.membershipType = 'Lifetime Membership';
-          } else if (memberData.membershipType) {
-             memberData.membershipType = 'Temporary Membership';
-          }
+          // Only Lifetime membership is offered
+          memberData.membershipType = LIFETIME;
 
           // Rename payment screenshot if present
           if (memberData.paymentScreenshot) {
@@ -247,12 +244,8 @@ router.post('/sync', async (req, res) => {
           continue;
         }
 
-        // Parse membership type
-        if (memberData.membershipType && memberData.membershipType.toLowerCase().includes('life')) {
-           memberData.membershipType = 'Lifetime Membership';
-        } else {
-           memberData.membershipType = 'Temporary Membership';
-        }
+        // Only Lifetime membership is offered
+        memberData.membershipType = LIFETIME;
 
         // Rename payment screenshot if present
         if (memberData.paymentScreenshot) {

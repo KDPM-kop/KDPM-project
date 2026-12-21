@@ -68,20 +68,17 @@
 }
 
 .nav-logo-mark {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  background: linear-gradient(135deg, var(--brand-navy) 0%, var(--brand-violet) 100%);
-  color: #fff;
-  display: grid;
-  place-items: center;
-  box-shadow: 0 4px 12px rgba(40, 30, 93, 0.25);
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  display: block;
 }
 
-.nav-logo-mark svg {
-  width: 18px;
-  height: 18px;
-  color: #fff;
+.nav-logo-mark img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
 }
 
 .nav-links {
@@ -212,21 +209,11 @@
 
 .hero-logo {
   flex-shrink: 0;
-  width: 156px;
-  height: 156px;
-  border-radius: 50%;
-  background: #fff;
-  border: 2px solid var(--brand-navy);
-  box-shadow:
-    inset 0 0 0 5px #fff,
-    inset 0 0 0 7px var(--brand-navy),
-    0 18px 40px rgba(40, 30, 93, 0.16);
-  display: grid;
-  place-items: center;
-  color: var(--brand-navy);
-  font-weight: 800;
-  font-size: 1.6rem;
-  letter-spacing: 0.04em;
+  width: 180px;
+  height: 180px;
+  display: block;
+  object-fit: contain;
+  filter: drop-shadow(0 18px 32px rgba(40, 30, 93, 0.18));
 }
 
 .hero-text {
@@ -1489,7 +1476,7 @@
     gap: 1.5rem;
     padding: 2.75rem 1.25rem 2.5rem;
   }
-  .hero-logo { width: 120px; height: 120px; font-size: 1.3rem; }
+  .hero-logo { width: 132px; height: 132px; }
   .hero-address { justify-content: center; text-align: left; }
   .hero-actions { justify-content: center; }
 

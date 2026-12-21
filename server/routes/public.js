@@ -3,6 +3,7 @@ const Member = require('../models/Member');
 const { formatDoctorName } = require('../utils/formatName');
 const News = require('../models/News');
 const { DESIGNATIONS } = require('../config/designations');
+const { LIFETIME } = require('../config/membership');
 const router = express.Router();
 
 /**
@@ -94,7 +95,6 @@ const TEXT_FIELDS = {
   specialInterests: 1000,
 };
 
-const MEMBERSHIP_TYPES = ['Lifetime Membership', 'Temporary Membership'];
 const IMAGE_DATA_URL = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
 const MAX_IMAGE_CHARS = 1.5 * 1024 * 1024; // ~1.1 MB decoded
 
@@ -149,9 +149,6 @@ router.post('/register', async (req, res) => {
     if (!/^\+?[\d\s-]{8,16}$/.test(data.phone)) {
       return res.status(400).json({ success: false, message: 'Please enter a valid phone number.' });
     }
-    if (!MEMBERSHIP_TYPES.includes(body.membershipType)) {
-      return res.status(400).json({ success: false, message: 'Please choose a membership type.' });
-    }
 
     // Images (resized in the browser, sent as data URLs)
     const { paymentScreenshot, profilePhoto } = body;
@@ -196,7 +193,7 @@ router.post('/register', async (req, res) => {
       fullName: formatDoctorName({ _firstName: firstName, _lastName: lastName }),
       email,
       phone,
-      membershipType: body.membershipType,
+      membershipType: LIFETIME, // the only membership offered
       paymentScreenshot,
       profilePhoto: profilePhoto || '',
       source: 'website',

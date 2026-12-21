@@ -105,14 +105,23 @@
         <input id="jHobbies" name="hobbies" maxlength="1000">
       </div>
 
-      <h3 class="join-section-title">Membership</h3>
-      <div class="join-field">
-        <label for="jMembershipType">Membership type <span class="req">*</span></label>
-        <select id="jMembershipType" name="membershipType" required>
-          <option value="">Select…</option>
-          <option>Lifetime Membership</option>
-          <option>Temporary Membership</option>
-        </select>
+      <h3 class="join-section-title">Membership &amp; payment</h3>
+      <div class="join-membership-type">
+        <span class="join-membership-label">Membership type</span>
+        <strong>Lifetime Membership</strong>
+      </div>
+      <div class="join-pay">
+        <img class="join-pay-qr" src="images/payment-qr.png" alt="UPI QR code to pay APM KOLHAPUR" width="200" height="200">
+        <div class="join-pay-info">
+          <p class="join-pay-step">Scan with any UPI app (Google Pay, PhonePe, Paytm, BHIM) and pay the membership fee.</p>
+          <p class="join-pay-name">Pay to <strong>APM KOLHAPUR</strong></p>
+          <p class="join-pay-upi">
+            UPI ID: <code id="jUpiId">81055301@ubin</code>
+            <button type="button" class="join-pay-copy" id="jUpiCopy">Copy</button>
+          </p>
+          <a class="join-pay-app" href="upi://pay?pa=81055301@ubin&amp;pn=APM%20KOLHAPUR&amp;cu=INR">Open in UPI app</a>
+          <p class="join-pay-step">Then upload a screenshot of the successful payment below.</p>
+        </div>
       </div>
       <div class="join-field">
         <label for="jPayment">Screenshot of payment <span class="req">*</span></label>
@@ -279,6 +288,19 @@
   // Payment screenshot stays readable at 1600px; profile photos only need ~500px
   setupUpload('jPayment', 'paymentScreenshot', 1600, '🧾', 'Choose an image…');
   setupUpload('jPhoto', 'profilePhoto', 500, '👤', 'Optional, shown in the directory');
+
+  // ---- Payment: copy the UPI ID ----
+  const upiCopy = document.getElementById('jUpiCopy');
+  upiCopy.addEventListener('click', async () => {
+    const upi = document.getElementById('jUpiId').textContent.trim();
+    try {
+      await navigator.clipboard.writeText(upi);
+      upiCopy.textContent = 'Copied';
+    } catch (_) {
+      upiCopy.textContent = 'Copy failed';
+    }
+    setTimeout(() => { upiCopy.textContent = 'Copy'; }, 1800);
+  });
 
   // ---- Errors ----
   function showError(msg) {

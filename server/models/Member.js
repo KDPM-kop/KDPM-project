@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { ALL_MEMBERSHIP_TYPES, LIFETIME } = require('../config/membership');
 
 const memberSchema = new mongoose.Schema(
   {
@@ -56,8 +57,8 @@ const memberSchema = new mongoose.Schema(
     },
     membershipType: {
       type: String,
-      enum: ['Lifetime Membership', 'Temporary Membership'],
-      default: 'Temporary Membership',
+      enum: ALL_MEMBERSHIP_TYPES, // Temporary is legacy only (see config/membership.js)
+      default: LIFETIME,
     },
     profilePhoto: {
       type: String,
@@ -199,7 +200,7 @@ memberSchema.pre('save', async function () {
 // Pre-save hook to auto-update membership status
 memberSchema.pre('save', function (next) {
   // Lifetime memberships never expire
-  if (this.membershipType === 'Lifetime Membership') {
+  if (this.membershipType === LIFETIME) {
     this.membershipStatus = 'active';
     return next();
   }

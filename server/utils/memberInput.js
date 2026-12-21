@@ -21,7 +21,7 @@ const TEXT_FIELDS = {
   notes: 2000,
 };
 const GENDERS = ['Male', 'Female', 'Other'];
-const MEMBERSHIP_TYPES = ['Lifetime Membership', 'Temporary Membership'];
+const { OFFERED_MEMBERSHIP_TYPES, LEGACY_TEMPORARY } = require('../config/membership');
 const IMAGE_DATA_URL = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
 const MAX_IMAGE_CHARS = 1.5 * 1024 * 1024;
 
@@ -89,8 +89,12 @@ async function readMemberInput(body, existing = null, { allowed = null } = {}) {
   }
 
   if (body.membershipType !== undefined) {
-    if (!MEMBERSHIP_TYPES.includes(body.membershipType)) {
-      return { status: 400, error: `Membership type must be one of: ${MEMBERSHIP_TYPES.join(', ')}.` };
+    // Only Lifetime is offered now; a member already on the old Temporary
+    // type may keep it until the admin moves them to Lifetime.
+    const keepsLegacy =
+      body.membershipType === LEGACY_TEMPORARY && existing && existing.membershipType === LEGACY_TEMPORARY;
+    if (!OFFERED_MEMBERSHIP_TYPES.includes(body.membershipType) && !keepsLegacy) {
+      return { status: 400, error: `Membership type must be: ${OFFERED_MEMBERSHIP_TYPES.join(', ')}.` };
     }
     data.membershipType = body.membershipType;
   }
@@ -139,4 +143,4 @@ async function readMemberInput(body, existing = null, { allowed = null } = {}) {
   return { data };
 }
 
-module.exports = { readMemberInput, MEMBER_EDITABLE, GENDERS, MEMBERSHIP_TYPES };
+module.exports = { readMemberInput, MEMBER_EDITABLE, GENDERS };

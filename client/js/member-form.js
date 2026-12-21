@@ -8,7 +8,10 @@
  */
 const MemberForm = (() => {
   const GENDERS = ['Male', 'Female', 'Other'];
-  const MEMBERSHIP_TYPES = ['Temporary Membership', 'Lifetime Membership'];
+  // Only Lifetime membership is offered; 'Temporary Membership' is legacy and
+  // stays selectable only on a member who already has it (server rule too).
+  const MEMBERSHIP_TYPES = ['Lifetime Membership'];
+  const LEGACY_TYPE = 'Temporary Membership';
 
   const SECTIONS = [
     {
@@ -49,7 +52,7 @@ const MemberForm = (() => {
         { name: 'membershipType', label: 'Membership Type', type: 'select', options: MEMBERSHIP_TYPES },
         { name: 'membershipStartDate', label: 'Membership Start', type: 'date' },
         { name: 'membershipEndDate', label: 'Membership End', type: 'date',
-          hint: 'Status (Active / Pending renewal / Expired) follows this date automatically.' },
+          hint: 'Lifetime members never expire; this date only matters for old Temporary memberships.' },
       ],
     },
     {
@@ -282,7 +285,14 @@ const MemberForm = (() => {
       } else if (f.name === 'designation') {
         set(f.name, DESIGNATIONS.includes(m.designation) ? m.designation : 'Member');
       } else if (f.name === 'membershipType') {
-        set(f.name, MEMBERSHIP_TYPES.includes(m.membershipType) ? m.membershipType : 'Temporary Membership');
+        const select = container.querySelector('#mf_membershipType');
+        [...select.querySelectorAll('[data-extra]')].forEach((o) => o.remove());
+        if (m.membershipType === LEGACY_TYPE) {
+          select.insertAdjacentHTML('beforeend', `<option value="${LEGACY_TYPE}" data-extra>${LEGACY_TYPE} (old — change to Lifetime)</option>`);
+          select.value = LEGACY_TYPE;
+        } else {
+          select.value = MEMBERSHIP_TYPES[0];
+        }
       } else {
         set(f.name, m[f.name]);
       }

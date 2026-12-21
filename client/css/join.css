@@ -185,6 +185,107 @@
   color: #64748b;
 }
 
+/* Membership type (fixed) and payment QR */
+.join-membership-type {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: rgba(40, 30, 93, 0.06);
+  color: #281e5d;
+  font-size: 0.9rem;
+}
+
+.join-membership-label {
+  color: #475569;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.join-pay {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  margin-bottom: 14px;
+  padding: 12px;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.join-pay-qr {
+  flex-shrink: 0;
+  width: 150px;
+  height: 150px;
+  image-rendering: pixelated;
+  border-radius: 6px;
+}
+
+.join-pay-info {
+  min-width: 0;
+  font-size: 0.82rem;
+  color: #334155;
+}
+
+.join-pay-info p {
+  margin: 0 0 6px;
+}
+
+.join-pay-step {
+  color: #64748b;
+}
+
+.join-pay-name strong {
+  color: #281e5d;
+}
+
+.join-pay-upi {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.join-pay-upi code {
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: #f1f5f9;
+  color: #281e5d;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.join-pay-copy {
+  padding: 2px 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #fff;
+  color: #281e5d;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.join-pay-copy:hover {
+  border-color: #281e5d;
+}
+
+.join-pay-app {
+  display: none; /* phones only: desktops have no UPI app to open */
+  margin: 2px 0 8px;
+  color: #d11275;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .join-pay-app { display: inline-block; }
+}
+
 /* File upload */
 .join-upload {
   display: flex;
@@ -322,6 +423,10 @@
 }
 
 @media (max-width: 560px) {
+  .join-pay { flex-direction: column; align-items: center; text-align: center; }
+  .join-pay-upi { justify-content: center; }
+  .join-pay-qr { width: 180px; height: 180px; }
+
   .join-fab {
     right: 16px;
     bottom: 16px;
