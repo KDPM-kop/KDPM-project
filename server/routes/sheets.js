@@ -350,6 +350,18 @@ router.post('/sync', async (req, res) => {
 });
 
 /**
+ * GET /api/sheets/link
+ * Address of the Google Sheet, for the admin panel's "Open Google Sheet"
+ */
+router.get('/link', (req, res) => {
+  const id = (process.env.GOOGLE_SHEET_ID || '').trim();
+  res.json({
+    success: true,
+    data: { url: id ? `https://docs.google.com/spreadsheets/d/${encodeURIComponent(id)}/edit` : '' },
+  });
+});
+
+/**
  * GET /api/sheets/preview
  * Debug endpoint — returns raw column headers and first 3 rows from the sheet
  */

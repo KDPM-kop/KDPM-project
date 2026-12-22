@@ -172,6 +172,21 @@ function initSidebar() {
     }
   });
 
+  // Open Google Sheet links: hidden in the page until the server gives the
+  // address (only admins can ask for it), and left hidden if none is set
+  const sheetLinks = document.querySelectorAll('[data-open-sheet]');
+  if (sheetLinks.length) {
+    AuthService.apiRequest('/sheets/link')
+      .then(({ data }) => {
+        if (!data.url) return;
+        sheetLinks.forEach((a) => {
+          a.href = data.url;
+          a.style.display = '';
+        });
+      })
+      .catch((error) => console.error('Google Sheet link not available:', error.message));
+  }
+
   // Export CSV action
   document.querySelectorAll('#navExportCSV, #qaExportCSV, #exportBtn').forEach(
     (el) => {
