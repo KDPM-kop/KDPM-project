@@ -14,19 +14,7 @@
       const data = await AuthService.apiRequest('/members/stats');
       const stats = data.data;
 
-      // Update stat cards with animation
-      animateNumber('statTotal', stats.total);
-      animateNumber('statActive', stats.active);
-      animateNumber('statExpired', stats.expired);
-      animateNumber('statPending', stats.pendingRenewal);
-
-      // New website applications awaiting approval
-      if (stats.pendingApproval > 0) {
-        const n = stats.pendingApproval;
-        document.getElementById('approvalBannerText').textContent =
-          `🆕 ${n} membership application${n === 1 ? '' : 's'} from the website awaiting approval.`;
-        document.getElementById('approvalBanner').style.display = 'flex';
-      }
+      renderSummary(stats);
 
       // Render recent members
       renderRecentMembers(stats.recentMembers);
@@ -35,20 +23,32 @@
     }
   }
 
-  function animateNumber(elementId, target) {
-    const el = document.getElementById(elementId);
-    if (!el) return;
+  /** The state of the membership in words, then only what needs attention. */
+  function renderSummary({ total, active, expired, pendingRenewal, pendingApproval }) {
+    const members = (n) => `${n.toLocaleString()} member${n === 1 ? '' : 's'}`;
+    let text;
+    if (!total) text = 'No members yet.';
+    else if (active === total) text = `${members(total)}, ${total === 1 ? 'active' : 'all active'}.`;
+    else {
+      const parts = [`${active} active`];
+      if (pendingRenewal) parts.push(`${pendingRenewal} due for renewal`);
+      if (expired) parts.push(`${expired} expired`);
+      text = `${members(total)}: ${parts.join(', ')}.`;
+    }
 
-    let current = 0;
-    const increment = Math.ceil(target / 30);
-    const timer = setInterval(() => {
-      current += increment;
-      if (current >= target) {
-        current = target;
-        clearInterval(timer);
-      }
-      el.textContent = current.toLocaleString();
-    }, 30);
+    const items = [
+      [pendingApproval, (n) => `${n} application${n === 1 ? '' : 's'} waiting for approval`, 'pending_approval', 'Review'],
+      [pendingRenewal, (n) => `${members(n)} due for renewal`, 'pending_renewal', 'See who'],
+      [expired, (n) => `${members(n)} expired`, 'expired', 'See who'],
+    ].filter(([n]) => n > 0);
+
+    document.getElementById('summary').textContent = items.length ? text : `${text} Nothing needs your attention.`;
+    document.getElementById('attention').innerHTML = items
+      .map(
+        ([n, label, status, action]) =>
+          `<li><span>${label(n)}</span><a class="btn btn-outline btn-sm" href="members.html?status=${status}">${action}</a></li>`
+      )
+      .join('');
   }
 
   /**
@@ -73,10 +73,9 @@
         <tr>
           <td colspan="4">
             <div class="empty-state">
-              <div class="empty-icon">👥</div>
               <h3>No members yet</h3>
-              <p>Add your first member to get started</p>
-              <a href="members.html?action=add" class="btn btn-primary btn-sm">➕ Add Member</a>
+              <p>Add the first one, or sync the Google Sheet.</p>
+              <a href="members.html?action=add" class="btn btn-primary btn-sm">Add member</a>
             </div>
           </td>
         </tr>
@@ -87,7 +86,7 @@
     tbody.innerHTML = members
       .map(
         (m) => `
-      <tr style="cursor: pointer;" onclick="window.location.href='member-detail.html?id=${m._id}'">
+      <tr class="clickable-row" onclick="window.location.href='member-detail.html?id=${m._id}'">
         <td>
           <div class="member-info-cell">
             <span class="member-name">${escapeHTML(formatDisplayName(m.fullName))}</span>
@@ -96,7 +95,7 @@
         </td>
         <td>${escapeHTML(m.specialization || '—')}</td>
         <td>${statusBadge(m.membershipStatus)}</td>
-        <td style="color: var(--text-muted); font-size: 13px;">${formatDate(m.createdAt)}</td>
+        <td class="cell-quiet">${formatDate(m.createdAt)}</td>
       </tr>
     `
       )
@@ -107,6 +106,6 @@
     if (!str) return '';
     const div = document.createElement('div');
     div.textContent = str;
-    return div.innerHTML;
+    return div.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;'); // safe inside attributes too
   }
 })();

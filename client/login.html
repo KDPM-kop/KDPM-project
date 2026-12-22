@@ -15,20 +15,19 @@
     <div class="login-container">
       <div class="login-logo">
         <span class="brand-mark"><img src="images/apmkd-logo.png" alt="" width="40" height="40" /></span>
-        <h1>APMKD</h1>
-        <p>Admin Panel · Association of Pathologists &amp; Microbiologists Kolhapur District</p>
+        <h1>Admin login</h1>
+        <p>Association of Pathologists &amp; Microbiologists Kolhapur District</p>
       </div>
 
       <div class="login-error" id="loginError"></div>
 
       <form class="login-form" id="loginForm">
         <div class="form-group">
-          <label for="email">Email Address</label>
+          <label for="email">Email</label>
           <input 
             type="email" 
             id="email" 
             name="email" 
-            placeholder="Admin email" 
             required 
             autocomplete="email"
           >
@@ -39,16 +38,15 @@
             type="password" 
             id="password" 
             name="password" 
-            placeholder="Enter your password" 
             required 
             autocomplete="current-password"
           >
         </div>
         <button type="submit" class="login-btn" id="loginBtn">
-          Sign In
+          Log in
         </button>
       </form>
-      <a href="index.html" class="login-back">← Back to website</a>
+      <a href="index.html" class="login-back">Back to website</a>
     </div>
   </div>
 
@@ -68,7 +66,7 @@
       const password = document.getElementById('password').value;
 
       btn.disabled = true;
-      btn.textContent = 'Signing in...';
+      btn.textContent = 'Logging in…';
       errorEl.classList.remove('show');
 
       try {
@@ -78,7 +76,7 @@
         errorEl.textContent = error.message || 'Invalid credentials. Please try again.';
         errorEl.classList.add('show');
         btn.disabled = false;
-        btn.textContent = 'Sign In';
+        btn.textContent = 'Log in';
       }
     });
   </script>

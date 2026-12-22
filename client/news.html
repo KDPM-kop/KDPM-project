@@ -22,46 +22,37 @@
           <span class="brand-mark"><img src="images/apmkd-logo.png" alt="" width="40" height="40" /></span>
           <div class="brand-text">
             <h2>APMKD</h2>
-            <span>Admin Panel</span>
+            <span>Admin</span>
           </div>
         </div>
       </a>
       <nav class="sidebar-nav">
-        <div class="nav-label">Main Menu</div>
         <a href="dashboard.html" class="nav-item">
-          <span class="nav-icon">📊</span>
           Dashboard
         </a>
         <a href="members.html" class="nav-item">
-          <span class="nav-icon">👥</span>
           Members
         </a>
         <a href="news.html" class="nav-item active">
-          <span class="nav-icon">📰</span>
           News
         </a>
-        <div class="nav-label">Actions</div>
+        <div class="nav-gap"></div>
         <a href="#" class="nav-item" id="navSyncSheets">
-          <span class="nav-icon">📋</span>
           Sync Google Sheet
         </a>
         <a class="nav-item" data-open-sheet target="_blank" rel="noopener" style="display: none;">
-          <span class="nav-icon">📊</span>
-          Open Google Sheet ↗
+          Open Google Sheet
         </a>
         <a href="#" class="nav-item" id="navExportCSV">
-          <span class="nav-icon">📥</span>
-          Export CSV
+          Download members (CSV)
         </a>
         <a href="index.html" class="nav-item" target="_blank" rel="noopener">
-          <span class="nav-icon">🌐</span>
-          View Website ↗
+          View website
         </a>
       </nav>
       <div class="sidebar-footer">
         <button class="logout-btn" id="logoutBtn">
-          <span class="nav-icon">🚪</span>
-          Logout
+          Log out
         </button>
       </div>
     </aside>
@@ -71,15 +62,15 @@
       <!-- Top Header -->
       <header class="top-header">
         <div class="header-left">
-          <button class="mobile-menu-btn" id="mobileMenuBtn">☰</button>
+          <button class="mobile-menu-btn" id="mobileMenuBtn">Menu</button>
           <div>
             <div class="page-title">News</div>
             <div class="page-subtitle">Posts shown on the home page</div>
           </div>
         </div>
         <div class="header-right">
-          <a href="index.html#news" class="btn btn-outline" target="_blank" rel="noopener">View on site ↗</a>
-          <button class="btn btn-primary" id="addNewsBtn">➕ Add News</button>
+          <a href="index.html#news" class="btn btn-outline" target="_blank" rel="noopener">View on website</a>
+          <button class="btn btn-primary" id="addNewsBtn">Add news</button>
         </div>
       </header>
 
@@ -97,7 +88,7 @@
     <div class="modal">
       <div class="modal-header">
         <h2 class="modal-title" id="newsModalTitle">Add News</h2>
-        <button class="modal-close" id="newsModalClose" aria-label="Close">✕</button>
+        <button class="modal-close" id="newsModalClose" aria-label="Close">Close</button>
       </div>
       <div class="modal-body">
         <form id="newsForm" novalidate>

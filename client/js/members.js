@@ -99,7 +99,11 @@
 
   async function loadMembers() {
     const tbody = document.getElementById('membersTableBody');
-    tbody.innerHTML = '<tr><td colspan="8"><div class="spinner"></div></td></tr>';
+    tbody.innerHTML = '<tr><td colspan="7"><div class="spinner"></div></td></tr>';
+    document.querySelectorAll('[data-sort]').forEach((th) => {
+      if (th.dataset.sort !== currentSort) th.removeAttribute('aria-sort');
+      else th.setAttribute('aria-sort', currentSortOrder === 'asc' ? 'ascending' : 'descending');
+    });
 
     try {
       const params = new URLSearchParams({
@@ -118,12 +122,11 @@
       renderPagination(data.data.pagination);
     } catch (error) {
       tbody.innerHTML = `
-        <tr><td colspan="8">
+        <tr><td colspan="7">
           <div class="empty-state">
-            <div class="empty-icon">❌</div>
             <h3>Failed to load members</h3>
             <p>${escapeHTML(error.message)}</p>
-            <button class="btn btn-primary btn-sm" onclick="location.reload()">🔄 Retry</button>
+            <button class="btn btn-primary btn-sm" onclick="location.reload()">Try again</button>
           </div>
         </td></tr>`;
     }
@@ -166,12 +169,11 @@
 
     if (!members || members.length === 0) {
       tbody.innerHTML = `
-        <tr><td colspan="8">
+        <tr><td colspan="7">
           <div class="empty-state">
-            <div class="empty-icon">👥</div>
             <h3>No members found</h3>
-            <p>Try adjusting your search or filters</p>
-            <button class="btn btn-primary btn-sm" onclick="document.getElementById('searchInput').value=''; location.reload();">Clear Filters</button>
+            <p>Change the search or filters to see more.</p>
+            <button class="btn btn-primary btn-sm" onclick="document.getElementById('searchInput').value=''; location.reload();">Clear filters</button>
           </div>
         </td></tr>`;
       return;
@@ -181,7 +183,7 @@
       .map(
         (m) => `
       <tr class="clickable-row" data-id="${escapeHTML(m._id)}" data-name="${escapeHTML(m.fullName)}" tabindex="0" title="Open ${escapeHTML(m.fullName)}">
-        <td class="member-no">${m.membershipNumber ? `#${m.membershipNumber}` : '—'}</td>
+        <td class="member-no">${m.membershipNumber ? m.membershipNumber : '—'}</td>
         <td>
           <div class="member-info-cell">
             <span class="member-name">${escapeHTML(m.fullName)}</span>
@@ -191,18 +193,17 @@
             ${m.customRole ? `<span class="member-role-line custom">${escapeHTML(m.customRole)}</span>` : ''}
           </div>
         </td>
-        <td style="font-size: 13px; color: var(--text-secondary);">${escapeHTML(m.email)}</td>
-        <td style="font-size: 13px;">${escapeHTML(m.phone)}</td>
-        <td><span class="type-pill${(m.membershipType || '').includes('Lifetime') ? ' lifetime' : ''}">${(m.membershipType || '').includes('Lifetime') ? 'Lifetime' : 'Temporary'}</span></td>
+        <td>${escapeHTML(m.email)}</td>
+        <td class="cell-quiet">${escapeHTML(m.phone)}</td>
         <td>${statusBadge(m.approvalStatus === 'pending' ? 'pending_approval' : m.membershipStatus)}</td>
-        <td style="font-size: 13px; color: var(--text-muted);">${m.approvalStatus === 'pending' ? '—' : (m.membershipType || '').includes('Lifetime') ? 'Lifetime' : formatDate(m.membershipEndDate)}</td>
+        <td class="cell-quiet">${m.approvalStatus === 'pending' ? '—' : (m.membershipType || '').includes('Lifetime') ? 'Lifetime' : formatDate(m.membershipEndDate)}</td>
         <td>
           <div class="table-actions">
-            <button class="action-btn edit" title="Edit" data-action="edit">✏️</button>
+            <button class="action-btn edit" data-action="edit">Edit</button>
             ${m.approvalStatus === 'pending'
-              ? '<button class="action-btn view" title="Approve" data-action="approve">✅</button>'
-              : '<button class="action-btn remind" title="Send Reminder" data-action="remind">📧</button>'}
-            <button class="action-btn delete" title="Delete" data-action="delete">🗑️</button>
+              ? '<button class="action-btn approve" data-action="approve">Approve</button>'
+              : '<button class="action-btn remind" title="Send a reminder email" data-action="remind">Remind</button>'}
+            <button class="action-btn delete" data-action="delete">Delete</button>
           </div>
         </td>
       </tr>
@@ -249,7 +250,7 @@
 
   function openAddModal() {
     editingMemberId = null;
-    document.getElementById('modalTitle').textContent = 'Add Member';
+    document.getElementById('modalTitle').textContent = 'Add member';
     MemberForm.render(formFields, 'add');
     document.getElementById('memberModal').classList.add('show');
     setTimeout(() => MemberForm.focusField(formFields, 'fullName'), 50);
@@ -259,7 +260,7 @@
     try {
       const data = await AuthService.apiRequest(`/members/${id}`);
       editingMemberId = id;
-      document.getElementById('modalTitle').textContent = 'Edit Member';
+      document.getElementById('modalTitle').textContent = 'Edit member';
       MemberForm.render(formFields, 'edit');
       MemberForm.fill(formFields, data.data);
       document.getElementById('memberModal').classList.add('show');
@@ -305,7 +306,7 @@
       showToast(error.message, 'error');
     } finally {
       saveBtn.disabled = false;
-      saveBtn.textContent = 'Save Member';
+      saveBtn.textContent = 'Save member';
     }
   }
 
@@ -389,6 +390,6 @@
     if (!str) return '';
     const div = document.createElement('div');
     div.textContent = str;
-    return div.innerHTML;
+    return div.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;'); // safe inside attributes too
   }
 })();

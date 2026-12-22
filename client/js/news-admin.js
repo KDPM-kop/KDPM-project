@@ -31,7 +31,7 @@
   function escapeHTML(str) {
     const div = document.createElement('div');
     div.textContent = str ?? '';
-    return div.innerHTML;
+    return div.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;'); // safe inside attributes too
   }
 
   // ---- List ----
@@ -41,7 +41,7 @@
       posts = data.data;
       renderList();
     } catch (error) {
-      listEl.innerHTML = `<div class="empty-state"><div class="empty-icon">❌</div><h3>Could not load news</h3><p>${escapeHTML(error.message)}</p></div>`;
+      listEl.innerHTML = `<div class="empty-state"><h3>Could not load news</h3><p>${escapeHTML(error.message)}</p></div>`;
     }
   }
 
@@ -49,10 +49,9 @@
     if (!posts.length) {
       listEl.innerHTML = `
         <div class="empty-state">
-          <div class="empty-icon">📰</div>
-          <h3>No news yet</h3>
+            <h3>No news yet</h3>
           <p>Posts you add here appear on the home page, newest first.</p>
-          <button class="btn btn-primary btn-sm" id="emptyAddBtn">➕ Add the first post</button>
+          <button class="btn btn-primary btn-sm" id="emptyAddBtn">Add the first post</button>
         </div>`;
       document.getElementById('emptyAddBtn').addEventListener('click', () => openModal());
       return;
@@ -66,7 +65,7 @@
         <div class="news-admin-item" data-id="${escapeHTML(p._id)}">
           ${isImage(p.image)
             ? `<img class="news-admin-thumb" src="${p.image}" alt="">`
-            : '<div class="news-admin-thumb placeholder" aria-hidden="true">📰</div>'}
+            : ''}
           <div class="news-admin-text">
             <div class="news-admin-meta">
               ${escapeHTML(formatDate(p.publishedAt))}
@@ -76,8 +75,8 @@
             <p>${escapeHTML(p.body)}</p>
           </div>
           <div class="news-admin-actions">
-            <button class="btn btn-outline btn-sm" data-action="edit">✏️ Edit</button>
-            <button class="btn btn-danger btn-sm" data-action="delete">🗑️ Delete</button>
+            <button class="btn btn-outline btn-sm" data-action="edit">Edit</button>
+            <button class="btn btn-danger-quiet btn-sm" data-action="delete">Delete</button>
           </div>
         </div>`;
       })
@@ -106,7 +105,7 @@
     pendingImage = undefined;
     form.reset();
     document.getElementById('newsModalTitle').textContent = post ? 'Edit News' : 'Add News';
-    saveBtn.textContent = post ? 'Save Changes' : 'Publish';
+    saveBtn.textContent = post ? 'Save changes' : 'Publish';
     document.getElementById('nTitle').value = post ? post.title : '';
     document.getElementById('nBody').value = post ? post.body : '';
     originalDate = post ? localDate(post.publishedAt) : '';

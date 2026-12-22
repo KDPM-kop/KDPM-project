@@ -27,10 +27,9 @@
       showToast('Failed to load member: ' + error.message, 'error');
       document.getElementById('memberHeader').innerHTML = `
         <div class="empty-state">
-          <div class="empty-icon">❌</div>
           <h3>Member not found</h3>
           <p>${escapeHTML(error.message)}</p>
-          <a href="members.html" class="btn btn-primary btn-sm">← Back to Members</a>
+          <a href="members.html" class="btn btn-primary btn-sm">Back to members</a>
         </div>`;
     }
   }
@@ -91,15 +90,15 @@
       </div>
       <div class="detail-actions">
         ${isPending ? `
-        <button class="btn btn-success btn-sm" id="approveBtn">✅ Approve</button>
-        <button class="btn btn-danger btn-sm" id="rejectBtn">✖ Reject</button>
-        <button class="btn btn-outline btn-sm" id="editBtn">✏️ Edit</button>` : `
-        <button class="btn btn-outline btn-sm" id="editBtn">✏️ Edit</button>
+        <button class="btn btn-primary btn-sm" id="approveBtn">Approve</button>
+        <button class="btn btn-danger-quiet btn-sm" id="rejectBtn">Reject</button>
+        <button class="btn btn-outline btn-sm" id="editBtn">Edit</button>` : `
+        <button class="btn btn-outline btn-sm" id="editBtn">Edit</button>
         ${m.accountCreatedAt
-          ? '<button class="btn btn-outline btn-sm" id="accountMailBtn" data-kind="reset">🔑 Send Password Reset</button>'
-          : '<button class="btn btn-primary btn-sm" id="accountMailBtn" data-kind="invite">✉️ Send Account Invite</button>'}
-        <button class="btn btn-warning btn-sm" id="sendReminderBtn">📧 Send Reminder</button>
-        <button class="btn btn-danger btn-sm" id="deleteMemberBtn">🗑️ Delete</button>`}
+          ? '<button class="btn btn-outline btn-sm" id="accountMailBtn" data-kind="reset">Send password reset</button>'
+          : '<button class="btn btn-primary btn-sm" id="accountMailBtn" data-kind="invite">Send account invite</button>'}
+        <button class="btn btn-outline btn-sm" id="sendReminderBtn">Send reminder</button>
+        <button class="btn btn-danger-quiet btn-sm" id="deleteMemberBtn">Delete</button>`}
       </div>
     `;
 
@@ -132,14 +131,14 @@
       'Association & Membership': [
         ['Status', badge],
         ['Days Remaining', `<span style="color: ${daysColor};">${escapeHTML(daysText)}</span>`],
-        ['Source', { google_sheet: '📋 Google Sheet', website: '🌐 Website Sign-up' }[m.source] || '✍️ Added by admin'],
-        ['Last Reminder Sent', m.lastReminderSent ? formatDate(m.lastReminderSent) : '— Never'],
+        ['Source', { google_sheet: 'Google Sheet', website: 'Website sign-up' }[m.source] || 'Added by admin'],
+        ['Last Reminder Sent', m.lastReminderSent ? formatDate(m.lastReminderSent) : 'Never'],
         ['Member Account', m.accountCreatedAt
-          ? `✅ Active since ${formatDate(m.accountCreatedAt)}`
+          ? `Active since ${formatDate(m.accountCreatedAt)}`
           : isPending
             ? 'Invite is sent on approval'
             : m.accountInviteSentAt
-              ? `✉️ Invited ${formatDate(m.accountInviteSentAt)} — not created yet`
+              ? `Invited ${formatDate(m.accountInviteSentAt)}, not created yet`
               : 'Not invited yet'],
       ],
     });
@@ -270,6 +269,6 @@
     if (!str) return '';
     const div = document.createElement('div');
     div.textContent = str;
-    return div.innerHTML;
+    return div.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;'); // safe inside attributes too
   }
 })();

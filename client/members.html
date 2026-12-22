@@ -22,46 +22,37 @@
           <span class="brand-mark"><img src="images/apmkd-logo.png" alt="" width="40" height="40" /></span>
           <div class="brand-text">
             <h2>APMKD</h2>
-            <span>Admin Panel</span>
+            <span>Admin</span>
           </div>
         </div>
       </a>
       <nav class="sidebar-nav">
-        <div class="nav-label">Main Menu</div>
         <a href="dashboard.html" class="nav-item">
-          <span class="nav-icon">📊</span>
           Dashboard
         </a>
         <a href="members.html" class="nav-item active">
-          <span class="nav-icon">👥</span>
           Members
         </a>
         <a href="news.html" class="nav-item">
-          <span class="nav-icon">📰</span>
           News
         </a>
-        <div class="nav-label">Actions</div>
+        <div class="nav-gap"></div>
         <a href="#" class="nav-item" id="navSyncSheets">
-          <span class="nav-icon">📋</span>
           Sync Google Sheet
         </a>
         <a class="nav-item" data-open-sheet target="_blank" rel="noopener" style="display: none;">
-          <span class="nav-icon">📊</span>
-          Open Google Sheet ↗
+          Open Google Sheet
         </a>
         <a href="#" class="nav-item" id="navExportCSV">
-          <span class="nav-icon">📥</span>
-          Export CSV
+          Download members (CSV)
         </a>
         <a href="index.html" class="nav-item" target="_blank" rel="noopener">
-          <span class="nav-icon">🌐</span>
-          View Website ↗
+          View website
         </a>
       </nav>
       <div class="sidebar-footer">
         <button class="logout-btn" id="logoutBtn">
-          <span class="nav-icon">🚪</span>
-          Logout
+          Log out
         </button>
       </div>
     </aside>
@@ -71,15 +62,14 @@
       <!-- Top Header -->
       <header class="top-header">
         <div class="header-left">
-          <button class="mobile-menu-btn" id="mobileMenuBtn">☰</button>
+          <button class="mobile-menu-btn" id="mobileMenuBtn">Menu</button>
           <div>
             <div class="page-title">Members</div>
-            <div class="page-subtitle">Manage association members</div>
           </div>
         </div>
         <div class="header-right">
           <button class="btn btn-primary" id="addMemberBtn">
-            ➕ Add Member
+            Add member
           </button>
         </div>
       </header>
@@ -90,27 +80,26 @@
         <div class="toolbar">
           <div class="toolbar-left">
             <div class="search-box">
-              <span class="search-icon">🔍</span>
               <input 
                 type="text" 
                 id="searchInput" 
-                placeholder="Search by name, email, phone, No..."
+                placeholder="Search name, email, phone or number" aria-label="Search members"
               >
             </div>
-            <select class="filter-select" id="statusFilter">
-              <option value="all">All Status</option>
+            <select class="filter-select" id="statusFilter" aria-label="Filter by status">
+              <option value="all">Any status</option>
               <option value="active">Active</option>
               <option value="expired">Expired</option>
-              <option value="pending_renewal">Pending Renewal</option>
-              <option value="pending_approval">Awaiting Approval</option>
+              <option value="pending_renewal">Renewal due</option>
+              <option value="pending_approval">Waiting for approval</option>
             </select>
             <select class="filter-select" id="designationFilter" aria-label="Filter by designation">
-              <option value="">All Designations</option>
+              <option value="">Any designation</option>
             </select>
           </div>
           <div class="toolbar-right">
             <button class="btn btn-outline btn-sm" id="exportBtn" title="Export to CSV">
-              📥 Export CSV
+              Download CSV
             </button>
           </div>
         </div>
@@ -121,13 +110,12 @@
             <table class="data-table" id="membersTable">
               <thead>
                 <tr>
-                  <th data-sort="membershipNumber">No. ↕</th>
-                  <th data-sort="fullName">Name ↕</th>
-                  <th data-sort="email">Email ↕</th>
-                  <th data-sort="phone">Phone</th>
-                  <th>Type</th>
-                  <th data-sort="membershipStatus">Status ↕</th>
-                  <th data-sort="membershipEndDate">Expiry ↕</th>
+                  <th data-sort="membershipNumber">No.</th>
+                  <th data-sort="fullName">Name</th>
+                  <th data-sort="email">Email</th>
+                  <th>Phone</th>
+                  <th data-sort="membershipStatus">Status</th>
+                  <th data-sort="membershipEndDate">Valid until</th>
                   <th>Actions</th>
                 </tr>
               </thead>
@@ -153,8 +141,8 @@
   <div class="modal-overlay" id="memberModal">
     <div class="modal modal-wide">
       <div class="modal-header">
-        <h2 class="modal-title" id="modalTitle">Add Member</h2>
-        <button class="modal-close" id="modalClose">✕</button>
+        <h2 class="modal-title" id="modalTitle">Add member</h2>
+        <button class="modal-close" id="modalClose">Close</button>
       </div>
       <div class="modal-body">
         <form id="memberForm" novalidate>
@@ -164,22 +152,20 @@
       </div>
       <div class="modal-footer">
         <button class="btn btn-outline" id="modalCancel">Cancel</button>
-        <button class="btn btn-primary" id="modalSave">Save Member</button>
+        <button class="btn btn-primary" id="modalSave">Save member</button>
       </div>
     </div>
   </div>
 
   <!-- Delete Confirm Modal -->
   <div class="modal-overlay" id="deleteModal">
-    <div class="modal" style="max-width: 420px;">
+    <div class="modal modal-small">
       <div class="modal-header">
-        <h2 class="modal-title">Confirm Delete</h2>
-        <button class="modal-close" id="deleteModalClose">✕</button>
+        <h2 class="modal-title">Delete this member?</h2>
+        <button class="modal-close" id="deleteModalClose">Close</button>
       </div>
       <div class="modal-body">
         <div class="confirm-dialog">
-          <div class="confirm-icon">⚠️</div>
-          <h3>Delete this member?</h3>
           <p id="deleteConfirmText">This action cannot be undone.</p>
         </div>
       </div>

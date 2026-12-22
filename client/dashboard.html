@@ -22,46 +22,37 @@
           <span class="brand-mark"><img src="images/apmkd-logo.png" alt="" width="40" height="40" /></span>
           <div class="brand-text">
             <h2>APMKD</h2>
-            <span>Admin Panel</span>
+            <span>Admin</span>
           </div>
         </div>
       </a>
       <nav class="sidebar-nav">
-        <div class="nav-label">Main Menu</div>
         <a href="dashboard.html" class="nav-item active">
-          <span class="nav-icon">📊</span>
           Dashboard
         </a>
         <a href="members.html" class="nav-item">
-          <span class="nav-icon">👥</span>
           Members
         </a>
         <a href="news.html" class="nav-item">
-          <span class="nav-icon">📰</span>
           News
         </a>
-        <div class="nav-label">Actions</div>
+        <div class="nav-gap"></div>
         <a href="#" class="nav-item" id="navSyncSheets">
-          <span class="nav-icon">📋</span>
           Sync Google Sheet
         </a>
         <a class="nav-item" data-open-sheet target="_blank" rel="noopener" style="display: none;">
-          <span class="nav-icon">📊</span>
-          Open Google Sheet ↗
+          Open Google Sheet
         </a>
         <a href="#" class="nav-item" id="navExportCSV">
-          <span class="nav-icon">📥</span>
-          Export CSV
+          Download members (CSV)
         </a>
         <a href="index.html" class="nav-item" target="_blank" rel="noopener">
-          <span class="nav-icon">🌐</span>
-          View Website ↗
+          View website
         </a>
       </nav>
       <div class="sidebar-footer">
         <button class="logout-btn" id="logoutBtn">
-          <span class="nav-icon">🚪</span>
-          Logout
+          Log out
         </button>
       </div>
     </aside>
@@ -71,111 +62,27 @@
       <!-- Top Header -->
       <header class="top-header">
         <div class="header-left">
-          <button class="mobile-menu-btn" id="mobileMenuBtn">☰</button>
+          <button class="mobile-menu-btn" id="mobileMenuBtn">Menu</button>
           <div>
             <div class="page-title">Dashboard</div>
-            <div class="page-subtitle">Welcome back, Admin</div>
           </div>
         </div>
         <div class="header-right">
-          <div class="header-badge">
-            <span>🟢</span>
-            <span>System Online</span>
-          </div>
+          <a href="members.html?action=add" class="btn btn-primary">Add member</a>
         </div>
       </header>
 
       <!-- Page Content -->
       <div class="page-container">
-        <!-- Stats Grid -->
-        <div class="approval-banner" id="approvalBanner" style="display: none;">
-          <span id="approvalBannerText"></span>
-          <a href="members.html?status=pending_approval" class="btn btn-primary btn-sm">Review applications</a>
-        </div>
+        <!-- What is going on, and what needs doing (js/dashboard.js) -->
+        <p class="summary" id="summary">Loading…</p>
+        <ul class="attention" id="attention"></ul>
 
-        <div class="stats-grid" id="statsGrid">
-          <div class="stat-card total">
-            <div class="stat-card-header">
-              <div>
-                <div class="stat-card-value" id="statTotal">—</div>
-                <div class="stat-card-label">Total Members</div>
-              </div>
-              <div class="stat-card-icon">👥</div>
-            </div>
-          </div>
-          <div class="stat-card active">
-            <div class="stat-card-header">
-              <div>
-                <div class="stat-card-value" id="statActive">—</div>
-                <div class="stat-card-label">Active Members</div>
-              </div>
-              <div class="stat-card-icon">✅</div>
-            </div>
-          </div>
-          <div class="stat-card expired">
-            <div class="stat-card-header">
-              <div>
-                <div class="stat-card-value" id="statExpired">—</div>
-                <div class="stat-card-label">Expired</div>
-              </div>
-              <div class="stat-card-icon">❌</div>
-            </div>
-          </div>
-          <div class="stat-card pending">
-            <div class="stat-card-header">
-              <div>
-                <div class="stat-card-value" id="statPending">—</div>
-                <div class="stat-card-label">Pending Renewal</div>
-              </div>
-              <div class="stat-card-icon">⏳</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Quick Actions -->
-        <div class="quick-actions">
-          <div class="quick-action-card" onclick="window.location.href='members.html?action=add'">
-            <div class="quick-action-icon" style="background: var(--primary-50);">➕</div>
-            <div>
-              <div class="qa-text">Add Member</div>
-              <div class="qa-desc">Register a new member</div>
-            </div>
-          </div>
-          <div class="quick-action-card" id="qaSyncSheets">
-            <div class="quick-action-icon" style="background: var(--success-50);">🔄</div>
-            <div>
-              <div class="qa-text">Sync Google Sheet</div>
-              <div class="qa-desc">Import new rows, add website members</div>
-            </div>
-          </div>
-          <a class="quick-action-card" data-open-sheet target="_blank" rel="noopener" style="display: none;">
-            <div class="quick-action-icon" style="background: var(--success-50);">📊</div>
-            <div>
-              <div class="qa-text">Open Google Sheet ↗</div>
-              <div class="qa-desc">View form responses</div>
-            </div>
-          </a>
-          <div class="quick-action-card" id="qaExportCSV">
-            <div class="quick-action-icon" style="background: var(--info-50);">📥</div>
-            <div>
-              <div class="qa-text">Export to CSV</div>
-              <div class="qa-desc">Download members data</div>
-            </div>
-          </div>
-          <div class="quick-action-card" onclick="window.location.href='members.html?status=expired'">
-            <div class="quick-action-icon" style="background: var(--danger-50);">📧</div>
-            <div>
-              <div class="qa-text">View Expired</div>
-              <div class="qa-desc">Members needing renewal</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Recent Members -->
-        <div class="card">
-          <div class="card-header">
-            <h3 class="card-title">Recent Members</h3>
-            <a href="members.html" class="btn btn-outline btn-sm">View All →</a>
+        <div class="dashboard-columns">
+        <section>
+          <div class="section-head">
+            <h2 class="section-title">Newest members</h2>
+            <a href="members.html" class="text-link">See all members</a>
           </div>
           <div class="data-table-container">
             <table class="data-table">
@@ -196,6 +103,15 @@
               </tbody>
             </table>
           </div>
+        </section>
+
+        <aside class="sheet-panel">
+          <h2 class="section-title">Google Sheet</h2>
+          <p>Syncing brings in new verified rows and adds website members who aren’t in the sheet yet.</p>
+          <button type="button" class="btn btn-outline" id="qaSyncSheets">Sync now</button>
+          <a class="text-link" data-open-sheet target="_blank" rel="noopener" style="display: none;">Open the sheet</a>
+          <a href="#" class="text-link" id="qaExportCSV">Download members (CSV)</a>
+        </aside>
         </div>
       </div>
     </main>

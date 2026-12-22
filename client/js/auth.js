@@ -110,15 +110,9 @@ function showToast(message, type = 'info') {
 
   const toast = document.createElement('div');
   toast.className = `toast ${type}`;
+  toast.setAttribute('role', type === 'error' ? 'alert' : 'status');
 
-  const icons = {
-    success: '✅',
-    error: '❌',
-    warning: '⚠️',
-    info: 'ℹ️',
-  };
-
-  toast.innerHTML = `<span>${icons[type] || 'ℹ️'}</span><span>${message}</span>`;
+  toast.textContent = message; // never HTML: messages can contain names people typed
   container.appendChild(toast);
 
   setTimeout(() => {
@@ -250,8 +244,8 @@ function statusBadge(status) {
   const labels = {
     active: 'Active',
     expired: 'Expired',
-    pending_renewal: 'Pending',
-    pending_approval: 'Awaiting Approval',
+    pending_renewal: 'Renewal due',
+    pending_approval: 'Waiting for approval',
   };
   return `<span class="badge ${status}"><span class="badge-dot"></span>${labels[status] || status}</span>`;
 }

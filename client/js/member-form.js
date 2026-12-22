@@ -16,7 +16,6 @@ const MemberForm = (() => {
   const SECTIONS = [
     {
       title: 'Personal Details',
-      icon: '👤',
       fields: [
         { name: 'fullName', label: 'Full Name', required: true, placeholder: 'e.g. Dr. Patil Asha' },
         { name: 'email', label: 'Email', type: 'email', required: true },
@@ -28,7 +27,6 @@ const MemberForm = (() => {
     },
     {
       title: 'Professional Details',
-      icon: '🎓',
       fields: [
         { name: 'qualification', label: 'Qualification', placeholder: 'e.g. MD Pathology' },
         { name: 'specialization', label: 'Specialization' },
@@ -40,7 +38,6 @@ const MemberForm = (() => {
     },
     {
       title: 'Association & Membership',
-      icon: '🏥',
       fields: [
         { name: 'membershipNumber', label: 'Membership No', type: 'number',
           hint: 'Given automatically when approved. Change only to correct it.',
@@ -57,7 +54,6 @@ const MemberForm = (() => {
     },
     {
       title: 'Photo & Payment',
-      icon: '🖼️',
       fields: [
         { name: 'profilePhoto', label: 'Profile Photo', type: 'photo', hint: 'Shown on your card on the Members page.' },
         { name: 'paymentScreenshot', label: 'Payment Screenshot Link', type: 'link',
@@ -66,7 +62,6 @@ const MemberForm = (() => {
     },
     {
       title: 'About',
-      icon: '✨',
       fields: [
         { name: 'specialInterests', label: 'Special Interests', full: true },
         { name: 'hobbies', label: 'Hobbies', full: true },
@@ -81,7 +76,7 @@ const MemberForm = (() => {
   const esc = (v) => {
     const div = document.createElement('div');
     div.textContent = v ?? '';
-    return div.innerHTML;
+    return div.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;'); // safe inside attributes too
   };
   const isImageData = (v) => /^data:image\/(jpeg|png|webp);base64,/.test(v || '');
   const isLink = (v) => /^https?:\/\//i.test(v || '');
@@ -167,7 +162,7 @@ const MemberForm = (() => {
       case 'photo':
         return `
           <div class="photo-field" id="${id}">
-            <div class="photo-field-preview" data-role="preview" aria-hidden="true">👤</div>
+            <div class="photo-field-preview" data-role="preview" aria-hidden="true">No photo</div>
             <div class="photo-field-actions">
               <label class="btn btn-outline btn-sm">
                 Choose photo
@@ -203,7 +198,7 @@ const MemberForm = (() => {
     container.innerHTML = sections.map(
       (s) => `
       <fieldset class="form-section">
-        <legend class="form-section-title"><span aria-hidden="true">${s.icon}</span> ${esc(s.title)}</legend>
+        <legend class="form-section-title">${esc(s.title)}</legend>
         <div class="form-grid">
           ${s.fields
             .map((f) => {
@@ -248,7 +243,7 @@ const MemberForm = (() => {
     const preview = container.querySelector('#mf_profilePhoto [data-role="preview"]');
     if (!preview) return;
     preview.style.backgroundImage = src ? `url("${src}")` : '';
-    preview.textContent = src ? '' : '👤';
+    preview.textContent = src ? '' : 'No photo';
     container.querySelector('#mf_profilePhoto [data-role="remove"]').hidden = !src;
   }
 
@@ -354,6 +349,7 @@ const MemberForm = (() => {
     const v = m[f.name];
     if (f.name === 'dob') return v ? esc(formatDob(v)) : '—';
     if (f.name === 'gender') return v ? esc(normalizeGender(v)) : '—';
+    if (f.name === 'membershipEndDate' && m.membershipType === MEMBERSHIP_TYPES[0]) return 'Never, lifetime member';
     if (f.type === 'date') return v ? esc(formatDate(v)) : '—';
     if (f.name === 'membershipNumber') {
       if (v) return esc(String(v));
@@ -365,7 +361,7 @@ const MemberForm = (() => {
     }
     if (f.name === 'paymentScreenshot') {
       if (isImageData(v)) return `<img class="uploaded-image" src="${v}" alt="Payment screenshot">`;
-      if (isLink(v)) return `<a href="${esc(v)}" target="_blank" rel="noopener noreferrer">View Screenshot ↗</a>`;
+      if (isLink(v)) return `<a href="${esc(v)}" target="_blank" rel="noopener noreferrer">View screenshot</a>`;
       return v ? esc(v) : '—';
     }
     return v ? esc(v) : '—';
@@ -380,7 +376,7 @@ const MemberForm = (() => {
       (s) => `
       <div class="card detail-section">
         <div class="card-header">
-          <h3 class="card-title"><span aria-hidden="true">${s.icon}</span> ${esc(s.title)}</h3>
+          <h3 class="card-title">${esc(s.title)}</h3>
         </div>
         <div class="card-body">
           <div class="info-grid">
