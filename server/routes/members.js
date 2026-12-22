@@ -9,6 +9,7 @@ const {
   describeEmailError,
 } = require('../services/emailService');
 const { sendInvite, sendReset } = require('../services/accounts');
+const { rememberRemoval } = require('../services/sheetWriteBack');
 const router = express.Router();
 
 const SORTABLE = ['createdAt', 'fullName', 'email', 'membershipNumber', 'membershipStatus', 'membershipEndDate', 'designation'];
@@ -332,12 +333,15 @@ router.put('/:id', async (req, res) => {
  */
 router.delete('/:id', async (req, res) => {
   try {
-    const member = await Member.findByIdAndDelete(req.params.id);
+    const member = await Member.findById(req.params.id);
     if (!member) {
       return res
         .status(404)
         .json({ success: false, message: 'Member not found.' });
     }
+    // First, so the Google Sheet sync can't bring them back
+    if (member.approvalStatus !== 'pending') await rememberRemoval(member);
+    await member.deleteOne();
     res.json({ success: true, message: 'Member deleted successfully.' });
   } catch (error) {
     console.error('Delete member error:', error);

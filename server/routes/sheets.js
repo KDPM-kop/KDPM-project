@@ -10,48 +10,16 @@ const { formatDoctorName } = require('../utils/formatName');
 const { assignMissingMembershipNumbers } = require('../services/membershipNumbers');
 const { LIFETIME } = require('../config/membership');
 const { inviteMembers } = require('../services/accounts');
+const { fieldForHeader } = require('../utils/sheetColumns');
+const {
+  addMissingMembers,
+  loadRemovals,
+  markRemovedRows,
+  describeSheetError,
+} = require('../services/sheetWriteBack');
 const router = express.Router();
 
 router.use(authMiddleware);
-
-/**
- * Column mapping — maps Google Sheet headers to Member model fields
- * Uses exact match (after lowercasing + trimming)
- */
-const COLUMN_MAP = {
-  'full name': 'fullName',
-  'name': 'fullName',
-  'first name': '_firstName',
-  'firstname': '_firstName',
-  'last name': '_lastName',
-  'lastname': '_lastName',
-  'surname': '_lastName',
-  'email': 'email',
-  'email address': 'email',
-  'phone': 'phone',
-  'phone number': 'phone',
-  'mobile': 'phone',
-  'mobile number': 'phone',
-  'qualification': 'qualification',
-  'specialization': 'specialization',
-  'specialty': 'specialization',
-  'address': 'address',
-  'membership': 'membershipType',
-  'hobbies': 'hobbies',
-  'profile pic': 'profilePicLink',
-  // The form's "designation" is the job title at their workplace; the
-  // association designation is set by the admin, never from the sheet
-  'designation': 'jobTitle',
-  'designation at primary association': 'jobTitle',
-  'primary association': 'primaryAssociation',
-  'primary association (gov/private, institution/lab)': 'primaryAssociation',
-  'mmc no': 'mmcNumber',
-  'laboratory attachments': 'labAttachments',
-  'dob': 'dob',
-  'sex': 'gender',
-  'screenshot of payment': 'paymentScreenshot',
-  'verified': '_verified',
-};
 
 /**
  * Check if a row is verified (the "Verified" column must contain "yes")
@@ -101,35 +69,17 @@ async function renamePaymentScreenshot(paymentScreenshotUrl, personName) {
 
 /**
  * Map raw sheet row to member fields.
- * Handles exact COLUMN_MAP matches + partial-match patterns for columns
- * whose headers vary (e.g. "Designation (Gov/Pvt)", "Laboratory Attachment-1").
  */
 function mapRowToMember(row) {
   const member = {};
 
   Object.keys(row).forEach((key) => {
-    const normalizedKey = key.toLowerCase().trim();
+    const modelField = fieldForHeader(key.toLowerCase().trim());
 
-    // 1) Try exact match from COLUMN_MAP
-    let modelField = COLUMN_MAP[normalizedKey];
-
-    // 2) Partial-match fallbacks for columns with variable suffixes
-    if (!modelField) {
-      if (normalizedKey.startsWith('primary association')) {
-        modelField = 'primaryAssociation';
-      } else if (normalizedKey.startsWith('designation')) {
-        modelField = 'jobTitle';
-      } else if (normalizedKey.startsWith('special interest')) {
-        modelField = 'specialInterests';
-      } else if (normalizedKey.startsWith('laboratory attachment')) {
-        // Combine all "Laboratory Attachment-N" columns into one field
-        if (row[key] && row[key].trim()) {
-          member.labAttachments = member.labAttachments
-            ? member.labAttachments + ', ' + row[key].trim()
-            : row[key].trim();
-        }
-        return; // handled — skip normal assignment
-      }
+    // Several "Laboratory Attachment-N" columns share one field
+    if (modelField === 'labAttachments' && row[key] && row[key].trim()) {
+      member.labAttachments = [member.labAttachments, row[key].trim()].filter(Boolean).join(', ');
+      return;
     }
 
     if (modelField && row[key] && row[key].trim()) {
@@ -164,11 +114,18 @@ function blanksToFill(existing, sheetValues) {
 
 /**
  * POST /api/sheets/sync
- * Fetch data from Google Sheet and import new members.
+ * Two-way: imports new members from the Google Sheet, then adds members who
+ * are only on the website as new rows in the sheet.
  * Only imports rows where the "Verified" column is "yes".
  * Existing members are never overwritten (see blanksToFill).
  */
+let syncing = false; // two syncs at once would add everyone twice
+
 router.post('/sync', async (req, res) => {
+  if (syncing) {
+    return res.status(409).json({ success: false, message: 'A sync is already running. Please wait a moment.' });
+  }
+  syncing = true;
   try {
     // Check if Google Sheets is configured
     if (
@@ -211,6 +168,9 @@ router.post('/sync', async (req, res) => {
       if (phone) sheetPhones.add(phone);
     }
 
+    const removals = await loadRemovals(); // deleted on the website since the last sync
+    const removedRows = [];
+
     for (const row of sheetData) {
       try {
         // --- VERIFIED CHECK ---
@@ -237,6 +197,12 @@ router.post('/sync', async (req, res) => {
         const existing = await Member.findOne({
           $or: [{ email: sheetEmail }, { phone: memberData.phone }, { sheetEmail }],
         });
+
+        // Deleted on the website: don't bring them back from their old row
+        if (!existing && removals.includes(memberData)) {
+          removedRows.push(row);
+          continue;
+        }
 
         if (existing) {
           // Rename payment screenshot if present
@@ -312,6 +278,8 @@ router.post('/sync', async (req, res) => {
     // sheet row. Skipped entirely if no identifiers were read (e.g. renamed
     // headers), so a broken sheet can't wipe the database.
     let deletedCount = 0;
+    let addedToSheet = 0;
+    let sheetProblem = '';
     if (sheetEmails.size > 0 || sheetPhones.size > 0) {
       const deleteResult = await Member.deleteMany({
         source: 'google_sheet',
@@ -321,15 +289,29 @@ router.post('/sync', async (req, res) => {
         sheetEmail: { $nin: [...sheetEmails] },
       });
       deletedCount = deleteResult.deletedCount;
+
+      // --- WEBSITE -> SHEET ---
+      // Only after the import and deletions, so rows removed from the sheet
+      // aren't written back. The import stands even if this part fails.
+      try {
+        await markRemovedRows(removals, removedRows, mapRowToMember);
+        addedToSheet = await addMissingMembers(sheetData, mapRowToMember);
+      } catch (error) {
+        console.error('Sheet write-back failed:', error.message);
+        sheetProblem = describeSheetError(error);
+      }
     } else {
       console.warn('⚠️ Sheet sync: no emails or phones found in sheet — skipping deletion.');
     }
 
     res.json({
       success: true,
-      message: `Sync complete. Imported: ${imported}, Already members: ${alreadyMembers} (empty details filled in: ${filled}), Deleted: ${deletedCount}, Unverified (skipped): ${unverified}, Errors: ${errors}, Account invites sent: ${invited}`,
+      message: `${sheetProblem ? `New sheet rows were imported, but website members were not added to the sheet. ${sheetProblem} ` : 'Sync complete. '}Added to sheet: ${addedToSheet}, Imported: ${imported}, Already members: ${alreadyMembers} (empty details filled in: ${filled}), Deleted: ${deletedCount}, Unverified (skipped): ${unverified}, Errors: ${errors}, Account invites sent: ${invited}`,
       data: {
         imported,
+        addedToSheet,
+        removedInSheet: sheetProblem ? 0 : removedRows.length,
+        sheetProblem,
         alreadyMembers,
         filled,
         invited,
@@ -346,6 +328,8 @@ router.post('/sync', async (req, res) => {
       success: false,
       message: 'Failed to sync Google Sheet: ' + error.message,
     });
+  } finally {
+    syncing = false;
   }
 });
 

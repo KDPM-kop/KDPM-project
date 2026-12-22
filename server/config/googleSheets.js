@@ -4,13 +4,13 @@ const { google } = require('googleapis');
  * Initialize Google Sheets API client using service account credentials.
  * Requires GOOGLE_SERVICE_ACCOUNT_EMAIL and GOOGLE_PRIVATE_KEY in .env
  */
-const getGoogleSheetsClient = async () => {
+const getGoogleSheetsClient = async ({ write = false } = {}) => {
   try {
     const auth = new google.auth.JWT(
       process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL,
       null,
       (process.env.GOOGLE_PRIVATE_KEY || '').replace(/\\n/g, '\n'),
-      ['https://www.googleapis.com/auth/spreadsheets.readonly']
+      [`https://www.googleapis.com/auth/spreadsheets${write ? '' : '.readonly'}`]
     );
 
     await auth.authorize();
@@ -46,12 +46,14 @@ const getGoogleDriveClient = async () => {
   }
 };
 
+const SHEET_TAB = "'Form Responses 1'";
+
 /**
  * Fetch all rows from the configured Google Sheet
  * @param {string} range - Sheet range (e.g., 'Sheet1!A:G')
  * @returns {Array} rows of data
  */
-const fetchSheetData = async (range = "'Form Responses 1'!A:ZZ") => {
+const fetchSheetData = async (range = `${SHEET_TAB}!A:ZZ`) => {
   const sheets = await getGoogleSheetsClient();
 
   const response = await sheets.spreadsheets.values.get({
@@ -76,6 +78,54 @@ const fetchSheetData = async (range = "'Form Responses 1'!A:ZZ") => {
   });
 
   return data;
+};
+
+const headerKey = (h) => String(h || '').trim().toLowerCase();
+
+/**
+ * Add rows below the existing ones, never over them.
+ * @param {(headers: string[]) => string[][]} buildRows - gets the lowercase headers
+ */
+const appendSheetRows = async (buildRows) => {
+  const sheets = await getGoogleSheetsClient({ write: true });
+  const spreadsheetId = process.env.GOOGLE_SHEET_ID;
+  const head = await sheets.spreadsheets.values.get({ spreadsheetId, range: `${SHEET_TAB}!1:1` });
+  const values = buildRows(((head.data.values || [])[0] || []).map(headerKey));
+  await sheets.spreadsheets.values.append({
+    spreadsheetId,
+    range: `${SHEET_TAB}!A1`,
+    valueInputOption: 'RAW', // plain text: nothing a member typed can run as a formula
+    insertDataOption: 'INSERT_ROWS',
+    requestBody: { values },
+  });
+};
+
+/** 0 -> A, 25 -> Z, 26 -> AA */
+const columnLetter = (i) =>
+  (i >= 26 ? columnLetter(Math.floor(i / 26) - 1) : '') + String.fromCharCode(65 + (i % 26));
+
+/**
+ * Set one column to `value` on every row that matches. Reads the sheet again
+ * first, so the row positions are current.
+ */
+const setColumnWhere = async (isColumn, matches, value) => {
+  const sheets = await getGoogleSheetsClient({ write: true });
+  const spreadsheetId = process.env.GOOGLE_SHEET_ID;
+  const res = await sheets.spreadsheets.values.get({ spreadsheetId, range: `${SHEET_TAB}!A:ZZ` });
+  const [head = [], ...rows] = res.data.values || [];
+  const headers = head.map(headerKey);
+  const col = headers.findIndex(isColumn);
+  if (col < 0) return;
+  const data = [];
+  rows.forEach((cells, i) => {
+    const row = Object.fromEntries(headers.map((h, n) => [h, String(cells[n] || '').trim()]));
+    if (matches(row)) data.push({ range: `${SHEET_TAB}!${columnLetter(col)}${i + 2}`, values: [[value]] });
+  });
+  if (!data.length) return;
+  await sheets.spreadsheets.values.batchUpdate({
+    spreadsheetId,
+    requestBody: { valueInputOption: 'RAW', data },
+  });
 };
 
 /**
@@ -138,6 +188,8 @@ module.exports = {
   getGoogleSheetsClient,
   getGoogleDriveClient,
   fetchSheetData,
+  appendSheetRows,
+  setColumnWhere,
   extractFileIdFromUrl,
   renameGoogleDriveFile,
 };

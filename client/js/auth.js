@@ -163,7 +163,11 @@ function initSidebar() {
           const data = await AuthService.apiRequest('/sheets/sync', {
             method: 'POST',
           });
-          showToast(data.message, 'success');
+          if (data.data && data.data.sheetProblem) {
+            alert(data.message); // too long, and too important, for a toast
+          } else {
+            showToast(data.message, 'success');
+          }
           setTimeout(() => location.reload(), 1500);
         } catch (error) {
           showToast(error.message, 'error');
