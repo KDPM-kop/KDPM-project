@@ -4,6 +4,7 @@ const cors = require('cors');
 const path = require('path');
 const connectDB = require('./config/db');
 const { initCronJobs } = require('./services/cronService');
+const { checkEmailSetup } = require('./services/emailService');
 const { assignMissingMembershipNumbers } = require('./services/membershipNumbers');
 const { normalizeDesignations } = require('./services/designations');
 const Member = require('./models/Member');
@@ -116,6 +117,7 @@ const startServer = async () => {
       console.log(`   ➜ Local:   http://localhost:${PORT}`);
       console.log(`   ➜ API:     http://localhost:${PORT}/api`);
       console.log(`   ➜ Health:  http://localhost:${PORT}/api/health\n`);
+      checkEmailSetup(); // logs whether email works; never blocks startup
     });
   } catch (error) {
     console.error('Failed to start server:', error);

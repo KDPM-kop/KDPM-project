@@ -6,6 +6,7 @@ const { DESIGNATIONS } = require('../config/designations');
 const { readMemberInput } = require('../utils/memberInput');
 const {
   sendManualReminder,
+  describeEmailError,
 } = require('../services/emailService');
 const { sendInvite, sendReset } = require('../services/accounts');
 const router = express.Router();
@@ -250,10 +251,12 @@ router.post('/', async (req, res) => {
     await member.save();
 
     let invited = true;
+    let emailProblem = '';
     try {
       await sendInvite(member, req);
     } catch (emailErr) {
       invited = false;
+      emailProblem = describeEmailError(emailErr);
       console.error('Account invite email failed:', emailErr.message);
     }
 
@@ -261,7 +264,7 @@ router.post('/', async (req, res) => {
       success: true,
       message:
         `Member added${member.membershipNumber ? ` as No. ${member.membershipNumber}` : ''}. ` +
-        (invited ? 'Account invite emailed.' : 'The account invite email could not be sent.'),
+        (invited ? 'Account invite emailed.' : `The account invite was not sent. ${emailProblem}`),
       data: member,
     });
   } catch (error) {
@@ -371,14 +374,15 @@ router.post('/:id/approve', async (req, res) => {
     member.membershipEndDate = end;
     await member.save();
 
-    // Welcome email is best-effort: approval stands even if email isn't configured
     // Welcome email with the "create your account" link (best effort:
     // the approval stands even if email isn't working)
     let emailSent = true;
+    let emailProblem = '';
     try {
       await sendInvite(member, req);
     } catch (emailErr) {
       emailSent = false;
+      emailProblem = describeEmailError(emailErr);
       console.error('Approval / account invite email failed:', emailErr.message);
     }
 
@@ -386,7 +390,7 @@ router.post('/:id/approve', async (req, res) => {
       success: true,
       message: emailSent
         ? `${member.fullName} approved as No. ${member.membershipNumber}. Account invite emailed.`
-        : `${member.fullName} approved as No. ${member.membershipNumber}, but the email could not be sent. Use "Send account invite" on their page later.`,
+        : `${member.fullName} approved as No. ${member.membershipNumber}, but the email was not sent. ${emailProblem} Use "Send account invite" on their page later.`,
       data: member,
     });
   } catch (error) {
@@ -419,7 +423,7 @@ router.post('/:id/send-invite', async (req, res) => {
     res.json({ success: true, message: `Account invite sent to ${member.email}.` });
   } catch (error) {
     console.error('Send invite error:', error);
-    res.status(500).json({ success: false, message: 'Could not send the invite. Check the email settings.' });
+    res.status(500).json({ success: false, message: `Invite not sent. ${describeEmailError(error)}` });
   }
 });
 
@@ -438,7 +442,7 @@ router.post('/:id/send-reset', async (req, res) => {
     res.json({ success: true, message: `Password reset link sent to ${member.email}.` });
   } catch (error) {
     console.error('Send reset error:', error);
-    res.status(500).json({ success: false, message: 'Could not send the email. Check the email settings.' });
+    res.status(500).json({ success: false, message: `Reset link not sent. ${describeEmailError(error)}` });
   }
 });
 
@@ -468,7 +472,7 @@ router.post('/:id/send-reminder', async (req, res) => {
     console.error('Send reminder error:', error);
     res.status(500).json({
       success: false,
-      message: 'Failed to send reminder. Check email configuration.',
+      message: `Reminder not sent. ${describeEmailError(error)}`,
     });
   }
 });

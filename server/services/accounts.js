@@ -1,6 +1,6 @@
 const crypto = require('crypto');
 const Member = require('../models/Member');
-const { sendAccountInvite, sendPasswordReset } = require('./emailService');
+const { sendAccountInvite, sendPasswordReset, isMailServerDown } = require('./emailService');
 
 const INVITE_DAYS = 7;
 const RESET_HOURS = 2;
@@ -82,6 +82,7 @@ async function inviteMembers(members, req) {
       sent++;
     } catch (err) {
       console.error(`Account invite to ${m.email} failed:`, err.message);
+      if (isMailServerDown(err)) break; // the rest would fail the same way
     }
   }
   return sent;

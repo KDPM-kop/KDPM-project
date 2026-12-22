@@ -1,8 +1,12 @@
 const nodemailer = require('nodemailer');
 
 /**
- * Reusable Email Service using Brevo SMTP
+ * Reusable email service over SMTP (Brevo).
+ * Port 2525 is the default because Render's free plan blocks outgoing
+ * traffic on 25, 465 and 587; Brevo accepts 2525 as well.
  */
+const smtpHost = () => (process.env.BREVO_SMTP_HOST || 'smtp-relay.brevo.com').trim();
+const smtpPort = () => parseInt(process.env.BREVO_SMTP_PORT, 10) || 2525;
 
 // Create transporter (reusable)
 let transporter = null;
@@ -10,17 +14,54 @@ let transporter = null;
 const getTransporter = () => {
   if (!transporter) {
     transporter = nodemailer.createTransport({
-      host: process.env.BREVO_SMTP_HOST || 'smtp-relay.brevo.com',
-      port: parseInt(process.env.BREVO_SMTP_PORT) || 587,
-      secure: false,
+      host: smtpHost(),
+      port: smtpPort(),
+      secure: smtpPort() === 465,
       auth: {
-        user: process.env.BREVO_SMTP_USER,
-        pass: process.env.BREVO_SMTP_PASS,
+        user: (process.env.BREVO_SMTP_USER || '').trim(),
+        pass: (process.env.BREVO_SMTP_PASS || '').trim(),
       },
+      // Fail quickly instead of leaving the admin waiting (default: 2 minutes)
+      connectionTimeout: 10000,
+      greetingTimeout: 10000,
+      socketTimeout: 20000,
     });
   }
   return transporter;
 };
+
+/** The mail server can't be used at all (so trying the next email is pointless). */
+const isMailServerDown = (err) =>
+  ['ETIMEDOUT', 'ESOCKET', 'ECONNECTION', 'ECONNREFUSED', 'EDNS', 'EAUTH'].includes(err && err.code);
+
+/** Plain-words reason for the admin. Never includes the login or password. */
+function describeEmailError(err) {
+  const code = err && err.code;
+  if (code === 'EAUTH') {
+    return 'The mail server rejected the login. Check BREVO_SMTP_USER and BREVO_SMTP_PASS.';
+  }
+  if (isMailServerDown(err)) {
+    return [25, 465, 587].includes(smtpPort())
+      ? `Could not reach the mail server. Port ${smtpPort()} is blocked on Render's free plan; set BREVO_SMTP_PORT to 2525.`
+      : 'Could not reach the mail server. Check BREVO_SMTP_HOST and BREVO_SMTP_PORT.';
+  }
+  if (code === 'EENVELOPE') {
+    return 'The mail server refused the sender or recipient address. Check EMAIL_FROM and the member’s email.';
+  }
+  return 'The mail server did not accept the email. See the server log for details.';
+}
+
+/** Startup check: connects and logs in without sending anything. */
+async function checkEmailSetup() {
+  try {
+    await getTransporter().verify();
+    console.log(`📧 Email ready (${smtpHost()}:${smtpPort()}).`);
+    return true;
+  } catch (err) {
+    console.error(`❌ Email is not working: ${describeEmailError(err)} [${err.code || ''} ${err.message}]`);
+    return false;
+  }
+}
 
 /**
  * Send a generic email
@@ -219,7 +260,13 @@ const sendManualReminder = async (member) => {
     heading: 'Membership Status',
     body:
       greeting(member) +
-      para(`Your APMKD membership${memberNo(member)} is <strong style="color: #16a34a;">active</strong> and valid until <strong>${longDate(member.membershipEndDate)}</strong>.`) +
+      para(`Your APMKD membership${memberNo(member)} is <strong style="color: #16a34a;">active</strong>${
+        member.membershipType === 'Lifetime Membership'
+          ? ' and is a <strong>Lifetime Membership</strong>, so it never expires'
+          : member.membershipEndDate
+            ? ` and valid until <strong>${longDate(member.membershipEndDate)}</strong>`
+            : ''
+      }.`) +
       para('Thank you for being a valued member!'),
   });
 
@@ -232,6 +279,9 @@ const sendManualReminder = async (member) => {
 
 module.exports = {
   sendEmail,
+  checkEmailSetup,
+  describeEmailError,
+  isMailServerDown,
   sendExpiryReminder,
   sendExpiredNotification,
   sendRenewalConfirmation,
