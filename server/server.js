@@ -8,6 +8,7 @@ const { checkEmailSetup } = require('./services/emailService');
 const { assignMissingMembershipNumbers } = require('./services/membershipNumbers');
 const { normalizeDesignations } = require('./services/designations');
 const Member = require('./models/Member');
+const { loadSigningKey, adminPasswordIsUnsafe } = require('./config/secrets');
 
 // Import routes
 const authRoutes = require('./routes/auth');
@@ -19,6 +20,16 @@ const accountRoutes = require('./routes/account');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
+
+app.disable('x-powered-by');
+app.use((req, res, next) => {
+  res.set({
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'DENY',
+    'Referrer-Policy': 'same-origin', // invite and reset links carry a code
+  });
+  next();
+});
 
 // Behind Render/Vercel proxies — needed for per-IP rate limiting on sign-ups
 app.set('trust proxy', true);
@@ -53,11 +64,13 @@ app.get('/api/health', (req, res) => {
   });
 });
 
+app.use('/api', (req, res) => {
+  res.status(404).json({ success: false, message: 'Not found.' });
+});
+
 // Serve frontend for all non-API routes (SPA-style)
 app.get('*', (req, res) => {
-  if (!req.path.startsWith('/api')) {
-    res.sendFile(path.join(__dirname, '..', 'client', 'index.html'));
-  }
+  res.sendFile(path.join(__dirname, '..', 'client', 'index.html'));
 });
 
 // Error handling middleware
@@ -67,6 +80,9 @@ app.use((err, req, res, next) => {
       success: false,
       message: 'The request is too large. Use a smaller image.',
     });
+  }
+  if (err.type === 'entity.parse.failed') {
+    return res.status(400).json({ success: false, message: 'The request could not be read.' });
   }
   console.error('Unhandled error:', err);
   res.status(500).json({
@@ -80,6 +96,10 @@ const startServer = async () => {
   try {
     // Connect to MongoDB
     await connectDB();
+    await loadSigningKey();
+    if (adminPasswordIsUnsafe()) {
+      console.error('❌ Admin login is OFF: ADMIN_PASSWORD is missing or is the public sample. Set a new one.');
+    }
 
     // Designation is a fixed list now; move old free-text values to jobTitle
     try {

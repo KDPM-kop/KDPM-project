@@ -44,7 +44,9 @@ const FIELD_MAP = [
  */
 const escapeCSV = (value) => {
   if (value === null || value === undefined) return '';
-  const str = String(value);
+  let str = String(value);
+  // A leading = + - @ would run as a formula in Excel (phone numbers are fine)
+  if (/^[=@\t\r]/.test(str) || /^[+-](?![\d\s-]*$)/.test(str)) str = `'${str}`;
   if (str.includes(',') || str.includes('"') || str.includes('\n')) {
     return `"${str.replace(/"/g, '""')}"`;
   }

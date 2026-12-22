@@ -1,7 +1,16 @@
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const authMiddleware = require('../middleware/auth');
+const { jwtSecret, adminPasswordIsUnsafe } = require('../config/secrets');
+const { recordHit, isOver } = require('../utils/rateLimit');
 const router = express.Router();
+
+// Wrong passwords allowed per 15 minutes: per visitor, and in total (a
+// visitor's address can be faked, the total can't)
+const WINDOW = 15 * 60 * 1000;
+const PER_VISITOR = 10;
+const IN_TOTAL = 60;
 
 // In-memory admin — password is hashed on first server start
 let hashedPassword = null;
@@ -19,17 +28,37 @@ const getHashedPassword = async () => {
  */
 router.post('/login', async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const { email, password } = req.body || {};
 
-    if (!email || !password) {
+    if (!email || !password || typeof email !== 'string' || typeof password !== 'string') {
       return res.status(400).json({
         success: false,
         message: 'Email and password are required.',
       });
     }
 
+    const visitor = `admin:${req.ip}`;
+    if (isOver(visitor, PER_VISITOR, WINDOW) || isOver('admin', IN_TOTAL, WINDOW)) {
+      return res.status(429).json({
+        success: false,
+        message: 'Too many attempts. Please wait 15 minutes and try again.',
+      });
+    }
+    const countFailure = () => {
+      recordHit(visitor, WINDOW);
+      recordHit('admin', WINDOW);
+    };
+
+    if (adminPasswordIsUnsafe()) {
+      return res.status(503).json({
+        success: false,
+        message: 'Admin login is switched off because ADMIN_PASSWORD is the public sample. Set a new one in the hosting settings.',
+      });
+    }
+
     // Verify admin email
-    if (email.toLowerCase() !== process.env.ADMIN_EMAIL.toLowerCase()) {
+    if (email.trim().toLowerCase() !== process.env.ADMIN_EMAIL.trim().toLowerCase()) {
+      countFailure();
       return res.status(401).json({
         success: false,
         message: 'Invalid credentials.',
@@ -41,6 +70,7 @@ router.post('/login', async (req, res) => {
     const isMatch = await bcrypt.compare(password, hashed);
 
     if (!isMatch) {
+      countFailure();
       return res.status(401).json({
         success: false,
         message: 'Invalid credentials.',
@@ -50,7 +80,7 @@ router.post('/login', async (req, res) => {
     // Generate JWT
     const token = jwt.sign(
       { email: process.env.ADMIN_EMAIL, role: 'admin' },
-      process.env.JWT_SECRET,
+      jwtSecret(),
       { expiresIn: process.env.JWT_EXPIRES_IN || '24h' }
     );
 
@@ -74,26 +104,10 @@ router.post('/login', async (req, res) => {
 
 /**
  * GET /api/auth/verify
- * Verify current token validity
+ * Verify current admin token validity
  */
-router.get('/verify', (req, res) => {
-  try {
-    const authHeader = req.headers.authorization;
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      return res.status(401).json({ success: false, valid: false });
-    }
-
-    const token = authHeader.split(' ')[1];
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-
-    res.json({
-      success: true,
-      valid: true,
-      admin: decoded,
-    });
-  } catch (error) {
-    res.status(401).json({ success: false, valid: false });
-  }
+router.get('/verify', authMiddleware, (req, res) => {
+  res.json({ success: true, valid: true, admin: req.admin });
 });
 
 module.exports = router;

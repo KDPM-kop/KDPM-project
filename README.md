@@ -66,7 +66,7 @@ http://localhost:5000
 
 ### 6. Login with admin credentials
 - **Email**: `admin@kdpm.org` (or whatever you set in .env)
-- **Password**: `admin123` (or whatever you set in .env)
+- **Password**: the `ADMIN_PASSWORD` you set in .env (the server refuses the old sample password)
 
 ## 📁 Project Structure
 

@@ -5,6 +5,8 @@ const Member = require('../models/Member');
 const memberAuth = require('../middleware/memberAuth');
 const { readMemberInput, MEMBER_EDITABLE } = require('../utils/memberInput');
 const { findByToken, sendReset } = require('../services/accounts');
+const { jwtSecret } = require('../config/secrets');
+const { recordHit, isOver } = require('../utils/rateLimit');
 const router = express.Router();
 
 const MIN_PASSWORD = 8;
@@ -15,18 +17,14 @@ const DIRECTORY_FIELDS =
   'fullName membershipNumber designation customRole membershipType qualification specialization ' +
   'jobTitle primaryAssociation mmcNumber address labAttachments gender specialInterests hobbies notes profilePhoto';
 
-// ---- small in-memory rate limit for login / forgot-password ----
-const attempts = new Map();
+// Counts this try and says whether there have been too many
 function tooMany(key, limit = 10, windowMs = 15 * 60 * 1000) {
-  const now = Date.now();
-  const recent = (attempts.get(key) || []).filter((t) => now - t < windowMs);
-  recent.push(now);
-  attempts.set(key, recent);
-  return recent.length > limit;
+  recordHit(key, windowMs);
+  return isOver(key, limit + 1, windowMs);
 }
 
 const sessionFor = (member) =>
-  jwt.sign({ role: 'member', sub: String(member._id) }, process.env.JWT_SECRET, { expiresIn: SESSION });
+  jwt.sign({ role: 'member', sub: String(member._id) }, jwtSecret(), { expiresIn: SESSION });
 
 const publicSelf = (m) => ({
   _id: m._id,
@@ -47,9 +45,14 @@ function checkPassword(password) {
  * GET /api/account/link?type=invite|reset&token=...
  * Check a link from an email before showing the password form.
  */
-router.get('/link', async (req, res) => {
+router.get('/link', async (req, res, next) => {
   const type = req.query.type === 'reset' ? 'reset' : 'invite';
-  const member = await findByToken(req.query.token, type);
+  let member;
+  try {
+    member = await findByToken(req.query.token, type);
+  } catch (error) {
+    return next(error);
+  }
   if (!member) {
     return res.status(400).json({
       success: false,
@@ -78,6 +81,7 @@ router.post('/setup', async (req, res) => {
     }
 
     member.passwordHash = await bcrypt.hash(password, 12);
+    member.passwordChangedAt = new Date(); // ends logins made before now
     member.accountCreatedAt = member.accountCreatedAt || new Date();
     member.accountToken = '';
     member.accountTokenType = '';
@@ -157,6 +161,7 @@ router.post('/reset', async (req, res) => {
     }
 
     member.passwordHash = await bcrypt.hash(password, 12);
+    member.passwordChangedAt = new Date(); // ends logins made before now
     member.accountToken = '';
     member.accountTokenType = '';
     member.accountTokenExpires = null;
@@ -209,6 +214,9 @@ router.put('/me', memberAuth, async (req, res) => {
 /** POST /api/account/password { currentPassword, newPassword } */
 router.post('/password', memberAuth, async (req, res) => {
   try {
+    if (tooMany(`password:${req.memberId}`, 10)) {
+      return res.status(429).json({ success: false, message: 'Too many attempts. Please wait 15 minutes and try again.' });
+    }
     const { currentPassword, newPassword } = req.body || {};
     const problem = checkPassword(newPassword);
     if (problem) return res.status(400).json({ success: false, message: problem });
@@ -219,8 +227,9 @@ router.post('/password', memberAuth, async (req, res) => {
       return res.status(400).json({ success: false, message: 'Your current password is incorrect.' });
     }
     member.passwordHash = await bcrypt.hash(newPassword, 12);
+    member.passwordChangedAt = new Date(); // ends logins on other devices
     await member.save();
-    res.json({ success: true, message: 'Password changed.' });
+    res.json({ success: true, message: 'Password changed.', token: sessionFor(member) });
   } catch (error) {
     console.error('Change password error:', error);
     res.status(500).json({ success: false, message: 'Could not change your password.' });

@@ -141,6 +141,7 @@ const memberSchema = new mongoose.Schema(
       default: '',
       select: false,
     },
+    passwordChangedAt: { type: Date, default: null }, // logins from before this no longer count
     accountCreatedAt: {
       type: Date,
       default: null,

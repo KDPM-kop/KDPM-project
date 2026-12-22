@@ -7,17 +7,20 @@ const RESET_HOURS = 2;
 
 const hashToken = (token) => crypto.createHash('sha256').update(token).digest('hex');
 
+const LIVE_SITE = 'https://kdpm-project.vercel.app';
+
 /**
- * Base URL for links in emails: SITE_URL if set, else the site the admin
- * (or member) is using right now.
+ * Website address for links in emails: SITE_URL if set, else the live site.
+ * Never taken from the request: whoever asks for a password reset could then
+ * have the member's link point at a site of their own. The one exception is
+ * a developer's own computer.
  */
 function siteUrl(req) {
   const configured = (process.env.SITE_URL || '').trim().replace(/\/+$/, '');
   if (configured) return configured;
-  const origin = req && req.get && req.get('origin');
-  if (origin && /^https?:\/\//.test(origin)) return origin.replace(/\/+$/, '');
-  const host = req && req.get && req.get('host');
-  return host ? `${req.protocol}://${host}` : 'http://localhost:5000';
+  const origin = (req && req.get && req.get('origin')) || '';
+  if (!process.env.RENDER && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) return origin;
+  return LIVE_SITE;
 }
 
 /** Create a one-time code for a member and return the plain code. */

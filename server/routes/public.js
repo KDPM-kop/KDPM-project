@@ -4,6 +4,7 @@ const { formatDoctorName } = require('../utils/formatName');
 const News = require('../models/News');
 const { DESIGNATIONS } = require('../config/designations');
 const { LIFETIME } = require('../config/membership');
+const { recordHit, isOver } = require('../utils/rateLimit');
 const router = express.Router();
 
 /**
@@ -58,22 +59,18 @@ router.get('/news', async (req, res) => {
 
 // ---- Sign-up ----
 
-// Simple in-memory rate limit: max submissions per IP per window
-const RATE_LIMIT = 5;
+// Applications accepted per hour: per visitor, and in total (a visitor's
+// address can be faked, and each application stores images)
 const RATE_WINDOW_MS = 60 * 60 * 1000;
-const submissionsByIp = new Map();
+const PER_VISITOR = 5;
+const IN_TOTAL = 40;
 
-function isRateLimited(ip) {
-  const now = Date.now();
-  const recent = (submissionsByIp.get(ip) || []).filter(
-    (t) => now - t < RATE_WINDOW_MS
-  );
-  submissionsByIp.set(ip, recent);
-  return recent.length >= RATE_LIMIT;
-}
+const isRateLimited = (ip) =>
+  isOver(`signup:${ip}`, PER_VISITOR, RATE_WINDOW_MS) || isOver('signup', IN_TOTAL, RATE_WINDOW_MS);
 
 function recordSubmission(ip) {
-  submissionsByIp.get(ip).push(Date.now());
+  recordHit(`signup:${ip}`, RATE_WINDOW_MS);
+  recordHit('signup', RATE_WINDOW_MS);
 }
 
 // Max lengths for text fields; anything not listed here is ignored

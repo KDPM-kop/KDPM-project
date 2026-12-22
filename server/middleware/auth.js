@@ -1,4 +1,5 @@
 const jwt = require('jsonwebtoken');
+const { jwtSecret } = require('../config/secrets');
 
 /**
  * JWT Authentication Middleware
@@ -16,7 +17,7 @@ const authMiddleware = (req, res, next) => {
     }
 
     const token = authHeader.split(' ')[1];
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const decoded = jwt.verify(token, jwtSecret());
     // Member logins use the same signing key; only admin tokens pass here
     if (decoded.role !== 'admin') {
       return res.status(403).json({ success: false, message: 'Admin access only.' });

@@ -250,6 +250,8 @@
         method: 'POST',
         body: JSON.stringify({ currentPassword, newPassword }),
       });
+      // Other devices are logged out; this one carries on with a new login
+      MemberSession.save(data.token, MemberSession.member());
       e.target.reset();
       showToast(data.message, 'success');
     } catch (err) {
