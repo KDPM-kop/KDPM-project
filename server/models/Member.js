@@ -171,6 +171,14 @@ const memberSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+    // Email in this member's Google Sheet row: links the two even after the
+    // email or phone is changed on the website
+    sheetEmail: {
+      type: String,
+      default: '',
+      lowercase: true,
+      trim: true,
+    },
     source: {
       type: String,
       enum: ['manual', 'google_sheet', 'website'],

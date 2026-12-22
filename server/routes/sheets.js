@@ -148,10 +148,25 @@ function mapRowToMember(row) {
   return member;
 }
 
+const isBlank = (v) => v === undefined || v === null || String(v).trim() === '';
+
+/**
+ * What a sheet row may change on someone already in the database: only fields
+ * that are still empty. Once a member has an account, their profile is theirs,
+ * so an empty field may be deliberate and is left alone.
+ */
+function blanksToFill(existing, sheetValues) {
+  if (existing.accountCreatedAt) return {};
+  return Object.fromEntries(
+    Object.entries(sheetValues).filter(([field]) => isBlank(existing[field]))
+  );
+}
+
 /**
  * POST /api/sheets/sync
  * Fetch data from Google Sheet and import new members.
  * Only imports rows where the "Verified" column is "yes".
+ * Existing members are never overwritten (see blanksToFill).
  */
 router.post('/sync', async (req, res) => {
   try {
@@ -178,7 +193,8 @@ router.post('/sync', async (req, res) => {
     }
 
     let imported = 0;
-    let skipped = 0; // Means updated
+    let alreadyMembers = 0;
+    let filled = 0; // existing members who had empty fields filled in
     let errors = 0;
     let unverified = 0;
     const errorDetails = [];
@@ -215,32 +231,36 @@ router.post('/sync', async (req, res) => {
           continue;
         }
 
-        // Check for duplicates by email or phone
+        // Already in the database? sheetEmail still finds them after their
+        // email and phone have been changed on the website.
+        const sheetEmail = memberData.email.toLowerCase();
         const existing = await Member.findOne({
-          $or: [
-            { email: memberData.email.toLowerCase() },
-            { phone: memberData.phone },
-          ],
+          $or: [{ email: sheetEmail }, { phone: memberData.phone }, { sheetEmail }],
         });
 
         if (existing) {
-          // Only Lifetime membership is offered
-          memberData.membershipType = LIFETIME;
-
           // Rename payment screenshot if present
           if (memberData.paymentScreenshot) {
             await renamePaymentScreenshot(memberData.paymentScreenshot, memberData.fullName);
           }
 
-          // Update existing member with latest data and ensure source is google_sheet
           // A verified sheet row also approves a matching pending website sign-up
+          const updates = blanksToFill(existing, memberData);
           await Member.updateOne(
             { _id: existing._id },
-            { $set: { ...memberData, source: 'google_sheet', approvalStatus: 'approved' } }
+            {
+              $set: {
+                ...updates,
+                sheetEmail,
+                membershipType: LIFETIME, // the only membership offered
+                approvalStatus: 'approved',
+              },
+            }
           );
+          if (Object.keys(updates).length) filled++;
           processedMemberIds.push(existing._id);
           if (existing.approvalStatus === 'pending') newMemberIds.push(existing._id);
-          skipped++;
+          alreadyMembers++;
           continue;
         }
 
@@ -255,6 +275,7 @@ router.post('/sync', async (req, res) => {
         // Create new member
         const member = new Member({
           ...memberData,
+          sheetEmail,
           membershipStartDate: new Date(),
           membershipEndDate: new Date(
             new Date().setFullYear(new Date().getFullYear() + 1)
@@ -287,7 +308,7 @@ router.post('/sync', async (req, res) => {
     const invited = await inviteMembers(toInvite, req);
 
     // --- DELETION LOGIC ---
-    // Remove google_sheet members whose email AND phone no longer appear in any
+    // Remove google_sheet members whose email, phone AND original sheet email no longer appear in any
     // sheet row. Skipped entirely if no identifiers were read (e.g. renamed
     // headers), so a broken sheet can't wipe the database.
     let deletedCount = 0;
@@ -297,6 +318,7 @@ router.post('/sync', async (req, res) => {
         _id: { $nin: processedMemberIds },
         email: { $nin: [...sheetEmails] },
         phone: { $nin: [...sheetPhones] },
+        sheetEmail: { $nin: [...sheetEmails] },
       });
       deletedCount = deleteResult.deletedCount;
     } else {
@@ -305,10 +327,11 @@ router.post('/sync', async (req, res) => {
 
     res.json({
       success: true,
-      message: `Sync complete. Imported: ${imported}, Updated: ${skipped}, Deleted: ${deletedCount}, Unverified (skipped): ${unverified}, Errors: ${errors}, Account invites sent: ${invited}`,
+      message: `Sync complete. Imported: ${imported}, Already members: ${alreadyMembers} (empty details filled in: ${filled}), Deleted: ${deletedCount}, Unverified (skipped): ${unverified}, Errors: ${errors}, Account invites sent: ${invited}`,
       data: {
         imported,
-        updated: skipped, // Returning skipped as updated for clarity
+        alreadyMembers,
+        filled,
         invited,
         deleted: deletedCount,
         unverified,
