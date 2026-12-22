@@ -37,6 +37,9 @@ const isMailServerDown = (err) =>
 /** Plain-words reason for the admin. Never includes the login or password. */
 function describeEmailError(err) {
   const code = err && err.code;
+  if (code === 'EAUTH' && /unauthorized ip/i.test(err.message)) {
+    return 'Brevo blocked this server’s IP address. Add Render’s outbound IP ranges in Brevo under Security > Authorized IPs.';
+  }
   if (code === 'EAUTH') {
     return 'The mail server rejected the login. Check BREVO_SMTP_USER and BREVO_SMTP_PASS.';
   }
