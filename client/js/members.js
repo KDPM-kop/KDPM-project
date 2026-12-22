@@ -185,12 +185,14 @@
       <tr class="clickable-row" data-id="${escapeHTML(m._id)}" data-name="${escapeHTML(m.fullName)}" tabindex="0" title="Open ${escapeHTML(m.fullName)}">
         <td class="member-no">${m.membershipNumber ? m.membershipNumber : '—'}</td>
         <td>
+          <div class="member-cell">${avatar(m._id, m.fullName)}
           <div class="member-info-cell">
             <span class="member-name">${escapeHTML(m.fullName)}</span>
             ${m.designation && m.designation !== 'Member'
               ? `<span class="member-role-line">${escapeHTML(m.designation)}</span>`
               : ''}
             ${m.customRole ? `<span class="member-role-line custom">${escapeHTML(m.customRole)}</span>` : ''}
+          </div>
           </div>
         </td>
         <td>${escapeHTML(m.email)}</td>
@@ -210,6 +212,7 @@
     `
       )
       .join('');
+    showPhotos(tbody);
   }
 
   function renderPagination(pagination) {

@@ -8,6 +8,7 @@
 
   // Load dashboard data
   loadStats();
+  renderBearers();
 
   async function loadStats() {
     try {
@@ -88,9 +89,11 @@
         (m) => `
       <tr class="clickable-row" onclick="window.location.href='member-detail.html?id=${m._id}'">
         <td>
+          <div class="member-cell">${avatar(m._id, formatDisplayName(m.fullName))}
           <div class="member-info-cell">
             <span class="member-name">${escapeHTML(formatDisplayName(m.fullName))}</span>
             <span class="member-email">${escapeHTML(m.email)}</span>
+          </div>
           </div>
         </td>
         <td>${escapeHTML(m.specialization || '—')}</td>
@@ -100,6 +103,30 @@
     `
       )
       .join('');
+    showPhotos(tbody);
+  }
+
+  /** The four office posts, including any nobody holds yet. */
+  async function renderBearers() {
+    const box = document.getElementById('bearers');
+    try {
+      const members = await loadPublicMembers();
+      box.innerHTML = ['President', 'Vice President', 'Secretary', 'Treasurer']
+        .flatMap((post) => {
+          const holders = members.filter((m) => m.designation === post);
+          if (!holders.length) {
+            return `<div class="bearer vacant"><span class="avatar" aria-hidden="true"></span><div><strong>Not set</strong><span>${post}</span></div></div>`;
+          }
+          return holders.map((m) => {
+            const name = formatDisplayName(m.fullName);
+            return `<a class="bearer" href="member-detail.html?id=${escapeHTML(m._id)}">${avatar(m._id, name)}<div><strong>${escapeHTML(name)}</strong><span>${post}</span></div></a>`;
+          });
+        })
+        .join('');
+      showPhotos(box);
+    } catch (error) {
+      box.textContent = 'Office bearers could not be loaded. Refresh the page to try again.';
+    }
   }
 
   function escapeHTML(str) {

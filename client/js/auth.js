@@ -239,6 +239,39 @@ const DESIGNATIONS = [
 ];
 
 
+// ---- Member photos ----
+/** Photo box showing initials; showPhotos() fills in the picture if there is one. */
+function avatar(id, name) {
+  const words = String(name || '').replace(/^dr\.?\s+/i, '').split(/\s+/).filter(Boolean);
+  const box = document.createElement('span');
+  box.className = 'avatar';
+  box.dataset.photo = id;
+  box.setAttribute('aria-hidden', 'true');
+  box.textContent = words.slice(0, 2).map((w) => w[0].toUpperCase()).join('');
+  return box.outerHTML;
+}
+
+let publicMembers = null;
+/** Members as on the public page (the admin list leaves photos out to stay fast). */
+function loadPublicMembers() {
+  publicMembers = publicMembers || fetch(`${API_BASE}/public/members`).then((r) => r.json()).then((d) => d.data || []);
+  return publicMembers;
+}
+
+async function showPhotos(container) {
+  try {
+    const photos = new Map((await loadPublicMembers()).map((m) => [m._id, m.profilePhoto]));
+    container.querySelectorAll('[data-photo]').forEach((box) => {
+      const src = photos.get(box.dataset.photo) || '';
+      if (!/^data:image\/(jpeg|png|webp);base64,/.test(src)) return;
+      box.style.backgroundImage = `url("${src}")`;
+      box.textContent = '';
+    });
+  } catch (error) {
+    console.error('Photos could not be loaded:', error.message); // initials stay
+  }
+}
+
 // ---- Status badge helper ----
 function statusBadge(status) {
   const labels = {
