@@ -129,6 +129,11 @@
 }
 
 /* ---------- My Profile ---------- */
+/* The display value below would otherwise beat the hidden attribute */
+.profile-wrap[hidden] { display: none; }
+
+.profile-wrap .photo-field-actions { flex-wrap: wrap; min-width: 0; }
+
 .profile-wrap {
   max-width: 920px;
   margin: 0 auto;
